@@ -1,4 +1,4 @@
 interface:
-  display_name: "App Review Kit"
+  display_name: "App Store Submission Copilot"
   short_description: "Guide App Store submissions and resolve review feedback"
   default_prompt: "Use $app-review-preflight to check my iOS submission and walk me through the next requirement one step at a time."

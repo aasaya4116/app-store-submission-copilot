@@ -3,7 +3,7 @@ name: app-review-preflight
 description: Coach first-time founders and AI-assisted developers through iOS App Store submission, listing and screenshot preparation, App Store Connect checks, rejection recovery and release status. Use for App Review work, including blocked submissions and resubmissions.
 ---
 
-# App Store submission copilot
+# App Store Submission Copilot
 
 Start where the developer is stuck. In guided mode, give one concrete action at a time. Name the screen or file, the exact control or change, and the result that proves it worked. Complete work within scope, verify it and move on. Ask only for missing evidence that changes the next decision. If asked for a full audit, lead with confirmed blockers and separate them from unverified items.
 
@@ -18,7 +18,7 @@ For example, if someone says â€œI clicked Add for Review and nothing happened,â€
 
 ## Guide the next action
 
-The skill works independently. When a trusted App Review Kit checkout is available, run the relevant commands from its root with Node.js 20 or newer. Use private local UTF-8 files. Only `connect` contacts Apple.
+The skill works independently. When a trusted App Store Submission Copilot checkout is available, run the relevant commands from its root with Node.js 20 or newer. Use private local UTF-8 files. Only `connect` contacts Apple.
 
 - For Expo, use `node bin/review.cjs inspect <app-directory> --json` for static starter answers. Otherwise use `node bin/review.cjs template` for blank fields. Retain unknowns as blanks. Confirm answers against the candidate build.
 - Use `node bin/review.cjs guide answers.json` for one next step. Record only confirmed changes and rerun after each. Use `node bin/review.cjs check answers.json --json` for all checks, device tests and drafts. Verify any claimed success against evidence for this build.

@@ -1,6 +1,6 @@
 # Read your App Store Connect submission
 
-This optional command takes a read-only snapshot of one iOS version and one language. It runs on your computer with Node.js 20 or newer. The offline kit works without an Apple account.
+This optional command takes a read-only snapshot of one iOS version and one language. It runs on your computer with Node.js 20 or newer. You can use the offline tools without an Apple account.
 
 ## 1. Set up a team key
 
@@ -38,9 +38,9 @@ If you already have the API's [App Store version resource ID](https://developer.
 node bin/review.cjs connect --version-id 00000000-0000-0000-0000-000000000000
 ```
 
-## 3. Take the snapshot into the kit
+## 3. Import the report
 
-Add `--json` to either command. Save the output as UTF-8 and import the JSON in the offline kit's Connect panel. The locale defaults to `en-US`. Repeat with each exact locale you use.
+Add `--json` to either command. Save the output as UTF-8, open the standalone HTML and choose **App Store Connect** to import the report. The locale defaults to `en-US`. Repeat with each exact locale you use.
 
 ```sh
 node bin/review.cjs connect --app-id 1234567890 --version 1.2.3 --locale en-US --json > connect.json

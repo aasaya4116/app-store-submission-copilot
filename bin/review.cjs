@@ -8,7 +8,7 @@ const Guide = require('../src/guide.js')
 const Listing = require('../src/listing.js')
 const { inspect } = require('../src/inspect.cjs')
 
-const usage = `App Review Kit  •  App Store submission copilot
+const usage = `App Store Submission Copilot
 
   node bin/review.cjs guide <answers.json> [--report connect.local.json] [--json]
   node bin/review.cjs decode <feedback.txt> [--json]
@@ -45,7 +45,7 @@ function readLocal(input, asText = false) {
 }
 
 function formatReport(report) {
-  const lines = ['App Review Kit  /  Submission checks']
+  const lines = ['App Store Submission Copilot  /  Submission checks']
   for (const [key, name] of [['block', 'Blockers'], ['verify', 'To verify'], ['pass', 'Passed']]) {
     const matches = report.checks.filter(c => c.status === key)
     lines.push('', name + ' (' + matches.length + ')')

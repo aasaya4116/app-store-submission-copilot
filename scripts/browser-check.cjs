@@ -37,6 +37,8 @@ async function smoke() {
     node.dispatchEvent(new Event('change'))
   }
   tab('guide')
+  verify(document.title === 'App Store Submission Copilot' &&
+    document.querySelector('.brand').textContent.trim() === document.title, 'Product name in header and browser tab')
   input('guide-answer-name', 'Birdwatch')
   document.querySelector('#guide-actions .primary').click()
   verify(byId('guide-answer-stage'), 'Next guide question')
@@ -106,7 +108,7 @@ try {
   const instrument = '<script>(' + smoke.toString() + ')().then(() => parent.document.body.textContent = "TEST_PASS " + innerWidth, ' +
     'e => parent.document.body.textContent = "TEST_FAIL " + e.message)</script>'
   const page = kit.replace('</body>', () => instrument + '</body>').replaceAll('&', '&amp;').replaceAll('"', '&quot;')
-  for (const width of [390, 1360]) {
+  for (const width of [390, 720, 1360]) {
     fs.writeFileSync(file, '<!doctype html><meta charset="utf-8"><body><iframe width="' + width +
       '" height="900" srcdoc="' + page + '"></iframe></body>')
     const run = spawnSync(process.argv[2] || 'google-chrome', [

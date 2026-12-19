@@ -10,6 +10,14 @@ const run = (...args) => spawnSync(process.execPath, ['bin/review.cjs', ...args]
   cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 10000
 })
 
+test('CLI identifies the copilot and preserves the original command', () => {
+  const pkg = require('../package.json')
+  assert.equal(pkg.name, 'app-store-submission-copilot')
+  assert.equal(pkg.bin[pkg.name], 'bin/review.cjs')
+  assert.equal(pkg.bin['app-review-kit'], pkg.bin[pkg.name])
+  assert.match(run('--help').stdout, /^App Store Submission Copilot/)
+})
+
 test('the CLI and browser rules produce identical findings and drafts', () => {
   const result = run('check', 'examples/fieldnote.json', '--json')
   assert.equal(result.status, 0)
@@ -55,7 +63,7 @@ test('CLI rejects ambiguous or incomplete Apple selectors before invoking a clie
     ['--version-id', 'id', '--version-id', 'two'], ['--version-id', 'id', '--locale']]) {
     const result = run('connect', ...args)
     assert.equal(result.status, 2)
-    assert.match(result.stderr, /App Store submission copilot/)
+    assert.match(result.stderr, /App Store Submission Copilot/)
     assert.equal(result.stdout, '')
   }
 })

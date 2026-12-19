@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-  <title>App Review Kit · App Store submission copilot</title>
+  <title>App Store Submission Copilot</title>
   <style>
 :root {
   color-scheme: dark;
@@ -71,7 +71,7 @@ header { border-bottom: 1px solid var(--line); }
   justify-content: space-between;
   gap: 12px;
 }
-.bar { min-height: 75px; }
+.bar { min-height: 75px; flex-wrap: wrap; }
 .brand { font-size: 1.125rem; font-weight: 660; letter-spacing: -.025em; }
 .brand svg { color: var(--gold); width: 36px; height: 36px; stroke: none; }
 .intro { margin: clamp(28px, 4vw, 56px) 0 32px; flex-wrap: wrap; }
@@ -215,6 +215,11 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
 @media (min-width: 680px) and (max-width: 1199px) {
   .shell { max-width: 780px; }
   .questions, #checks, #drafts { padding: 28px; }
+}
+@media (min-width: 680px) and (max-width: 780px) {
+  .brand { font-size: 1rem; gap: 8px; }
+  .files { gap: 4px; }
+  .files button { padding-inline: 8px; }
 }
 @media (max-width: 679px) {
   .bar { flex-wrap: wrap; padding: 14px 0 8px; gap: 5px; }
@@ -408,7 +413,7 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
           <path d="m4 19.5 16 9 16-9M4 27l16 9 16-9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="m14.5 12 4 3.2 7-6.5" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/>
         </svg>
-        App Review Kit
+        App Store Submission Copilot
       </div>
       <div class="files">
         <button type="button" id="new" class="quiet"><svg aria-hidden="true"><use href="#plus"/></svg>New</button>
@@ -423,8 +428,8 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
     <noscript>Open the standalone HTML file in a browser with JavaScript enabled to run checks locally.</noscript>
     <div class="intro">
       <div>
-        <h1>App Store submission copilot</h1>
-        <p>Prepare your first release, respond to Apple and follow your submission through review.</p>
+        <h1>Prepare your app for review</h1>
+        <p>Check your listing, confirm your build and work through Apple’s feedback one step at a time.</p>
       </div>
       <button id="example" class="sample-btn outlined" type="button"><svg aria-hidden="true"><use href="#sample"/></svg><span>Try an example</span></button>
     </div>
@@ -824,7 +829,7 @@ const ReviewKit = (() => {
     /(?:password|passcode|token|api[_ -]?key|secret)\s*[:=]\s*\S|-----BEGIN [\w ]*PRIVATE KEY-----|(?:^|\s)Bearer\s+\S+|(?:https?:\/\/)[^/\s]+@|(?:^|\s)sk-[A-Za-z0-9_-]{16,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/i.test(value)
   const invalidChars = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/
   function problem(f, v) {
-    if (!f || typeof v !== 'string') return 'Use a flat App Review Kit profile with known fields and string values.'
+    if (!f || typeof v !== 'string') return 'Use an exported answers file with known fields and plain text values.'
     if (v.length > (f.type === 'textarea' ? 1500 : 500)) return 'Shorten the answer for “' + f.label + '”.'
     if (invalidChars.test(v) || (f.type !== 'textarea' && /[\r\n\t]/.test(v))) return 'Remove control characters or extra lines from “' + f.label + '”.'
     if (looksPrivate(v)) return 'Remove possible credentials from “' + f.label + '”. Use the dedicated fields in App Store Connect.'

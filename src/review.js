@@ -235,7 +235,7 @@ const ReviewKit = (() => {
     /(?:password|passcode|token|api[_ -]?key|secret)\s*[:=]\s*\S|-----BEGIN [\w ]*PRIVATE KEY-----|(?:^|\s)Bearer\s+\S+|(?:https?:\/\/)[^/\s]+@|(?:^|\s)sk-[A-Za-z0-9_-]{16,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/i.test(value)
   const invalidChars = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/
   function problem(f, v) {
-    if (!f || typeof v !== 'string') return 'Use a flat App Review Kit profile with known fields and string values.'
+    if (!f || typeof v !== 'string') return 'Use an exported answers file with known fields and plain text values.'
     if (v.length > (f.type === 'textarea' ? 1500 : 500)) return 'Shorten the answer for “' + f.label + '”.'
     if (invalidChars.test(v) || (f.type !== 'textarea' && /[\r\n\t]/.test(v))) return 'Remove control characters or extra lines from “' + f.label + '”.'
     if (looksPrivate(v)) return 'Remove possible credentials from “' + f.label + '”. Use the dedicated fields in App Store Connect.'

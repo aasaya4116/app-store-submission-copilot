@@ -1,16 +1,14 @@
-# App Review Kit
+# App Store Submission Copilot
 
-**An open-source App Store submission copilot for first-time founders and AI-assisted developers.**
+**Prepare your iOS app for review, submit it to Apple and work through rejections one step at a time.**
 
-You have a working iOS app. What do you put in App Store Connect? Which build did you test? Did Apple receive the submission? If it came back, what should you fix first?
-
-App Review Kit walks you through one requirement at a time, drafts your store listing, checks screenshot files and helps you respond to App Review. Use it in a browser, in a terminal or with your coding agent.
+Built for first-time founders and AI-assisted developers, this open-source guide helps you draft your listing, check screenshots, confirm the right build and respond to App Review. Use it in a browser, in a terminal or with your coding agent.
 
 **[Download the standalone HTML](app-review-kit.html)** · [Use the agent](skills/app-review-preflight/SKILL.md) · [Connect to Apple](docs/connect.md)
 
 ## Try it in a minute
 
-1. On GitHub, open [app-review-kit.html](app-review-kit.html), choose **Download raw file** and open the saved file in a browser. No install, account, API key or server required.
+1. On GitHub, open the [standalone HTML file](app-review-kit.html), choose **Download raw file** and open the saved file in a browser. No install, account, API key or server required.
 2. Choose **Try an example**. Fieldnote, a fictional birding app, fixed a sign-in barrier in build 12. Build 11 is still selected for review and two URLs point to example pages.
 3. In **Submission plan**, choose **App Review**. Change the selected build to `12` to see the mismatch clear in the demo. Open **Checklist & drafts → Drafts → Reply to App Review** to see how a reviewer can retest the fix.
 4. Choose **New** for your app. **Export JSON** saves an unencrypted answers file. **Import** resumes it. Closing or refreshing the page clears the tab.
@@ -67,7 +65,7 @@ node bin/review.cjs check examples/fieldnote.json --json --strict
 
 The standalone HTML has no analytics, external assets, background requests or persistent storage. Apple guidance links open when you follow them. Exports exclude pasted feedback, screenshot files and imported reports. **Keep passwords, keys and personal records out of every profile.** Use App Store Connect’s dedicated fields for demo credentials. Keep exports and logs private.
 
-Only the optional `connect` command contacts Apple. It uses GET requests and leaves contact and listing values out of reports. The kit cannot establish that public pages work, certify compliance or guarantee approval. Check the current rules for your app, particularly purchases, user-generated content and children’s data.
+Only the optional `connect` command contacts Apple. It uses GET requests and leaves contact and listing values out of reports. The copilot cannot establish that public pages work, certify compliance or guarantee approval. Check the current rules for your app, particularly purchases, user-generated content and children’s data.
 
 ## Apple references
 
