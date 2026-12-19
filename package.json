@@ -1,11 +1,14 @@
 {
-  "name": "app-review-kit",
-  "version": "0.1.0",
-  "description": "A local preflight for iOS submissions and App Review feedback.",
+  "name": "app-store-submission-copilot",
+  "version": "0.2.0",
+  "description": "Guide first-time founders and AI-assisted developers through iOS App Store submissions and rejection recovery.",
   "private": true,
   "license": "MIT",
   "type": "commonjs",
-  "bin": { "app-review-kit": "bin/review.cjs" },
+  "bin": {
+    "app-store-submission-copilot": "bin/review.cjs",
+    "app-review-kit": "bin/review.cjs"
+  },
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test",

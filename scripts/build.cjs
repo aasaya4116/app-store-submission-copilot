@@ -10,7 +10,13 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\
 const example = parse(JSON.parse(read('examples/fieldnote.json')))
 const bundle = [
   read('src/review.js'),
+  read('src/guide.js'),
+  read('src/listing.js'),
+  read('src/decoder.js'),
+  read('src/screenshots.js'),
   'ReviewKit.example = ' + JSON.stringify(example).replace(/</g, '\\u003c') + ';',
+  read('web/screenshots.js'),
+  read('web/tools.js'),
   read('web/app.js')
 ].join('\n;\n')
 new Script(bundle)
@@ -20,7 +26,8 @@ for (const marker of ['<!-- STYLES -->', '<!-- SCRIPTS -->']) {
   if (page.split(marker).length !== 2) throw new Error('Missing or duplicate template marker.')
 }
 const html = page
-  .replace('<!-- STYLES -->', () => '<style>\n' + read('web/styles.css') + '</style>')
+  .replace('<!-- STYLES -->', () => '<style>\n' +
+    ['web/styles.css', 'web/tools.css', 'web/screenshots.css'].map(read).join('\n') + '</style>')
   .replace('<!-- SCRIPTS -->', () => '<script>\n' + bundle + '</script>')
 const file = 'app-review-kit.html'
 if (process.argv.includes('--check')) {

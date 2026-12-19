@@ -4,6 +4,8 @@
   "version": "1.2.0",
   "build": "12",
   "purpose": "Birdwatchers can browse a field guide and keep a personal journal of sightings.",
+  "features": "Browse the field guide\nFind birds by name and listen to their calls\nSave sightings to a private journal\nSync your journal across devices",
+  "searchTerms": "wildlife,habitat,birdwatching",
   "access": "mixed",
   "guestPath": "Tap Browse as guest, open Field Guide and search for Robin. Tap the bird to see its habitat and calls.",
   "accountReason": "Only a signed-in observer can save private sightings and sync them across devices.",

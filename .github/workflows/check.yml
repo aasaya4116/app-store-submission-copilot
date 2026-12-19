@@ -1,4 +1,4 @@
-name: Verify kit
+name: Verify submission tools
 on: [push, pull_request]
 permissions:
   contents: read
@@ -14,3 +14,4 @@ jobs:
         with:
           node-version: 22
       - run: npm run check
+      - run: node scripts/browser-check.cjs

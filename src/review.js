@@ -197,7 +197,35 @@ const ReviewKit = (() => {
     }
   ]
 
-  const fields = new Map(groups.flatMap(group => group.fields).map(item => [item.id, item]))
+  // Optional working material belongs to a profile but is never counted as
+  // evidence for the checklist. Keep the original flat JSON format.
+  const states = {
+    PREPARE_FOR_SUBMISSION: 'Prepare for Submission',
+    READY_FOR_REVIEW: 'Ready for Review',
+    WAITING_FOR_REVIEW: 'Waiting for Review',
+    IN_REVIEW: 'In Review',
+    ACCEPTED: 'Accepted',
+    INVALID_BINARY: 'Invalid Binary',
+    WAITING_FOR_EXPORT_COMPLIANCE: 'Waiting for Export Compliance',
+    DEVELOPER_REJECTED: 'Developer Rejected',
+    REPLACED_WITH_NEW_VERSION: 'Replaced with New Version',
+    REJECTED: 'Rejected',
+    METADATA_REJECTED: 'Metadata Rejected',
+    UNRESOLVED_ISSUES: 'Unresolved Issues',
+    PENDING_DEVELOPER_RELEASE: 'Pending Developer Release',
+    PENDING_APPLE_RELEASE: 'Pending Apple Release',
+    PROCESSING_FOR_DISTRIBUTION: 'Processing for Distribution',
+    READY_FOR_DISTRIBUTION: 'Ready for Distribution'
+  }
+  const extras = [
+    question('features', 'What can people do?', 'listing', 'One real feature per line. Start with an action, such as “Log a sighting”.', {
+      type: 'textarea', placeholder: 'Find birds by name\nListen to their calls\nSave sightings to a private journal'
+    }),
+    question('searchTerms', 'Extra search terms', 'listing', 'Optional. Separate phrases with commas and leave out other brands.', { placeholder: 'wildlife,birding,nature' }),
+    question('whatsNew', 'What changed for customers?', 'listing', 'For updates only. Describe changes people can use in this version.', { type: 'textarea' }),
+    select('reviewState', 'Last status you confirmed', 'submit', 'Use the status of this version in App Store Connect.', states)
+  ]
+  const fields = new Map([...groups.flatMap(group => group.fields), ...extras].map(item => [item.id, item]))
   const sections = (d = {}, all = false) => groups.map(group => ({
     ...group, fields: group.fields.filter(f => all || !f.when || f.when(d))
   }))
@@ -207,7 +235,7 @@ const ReviewKit = (() => {
     /(?:password|passcode|token|api[_ -]?key|secret)\s*[:=]\s*\S|-----BEGIN [\w ]*PRIVATE KEY-----|(?:^|\s)Bearer\s+\S+|(?:https?:\/\/)[^/\s]+@|(?:^|\s)sk-[A-Za-z0-9_-]{16,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/i.test(value)
   const invalidChars = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/
   function problem(f, v) {
-    if (!f || typeof v !== 'string') return 'Use a flat App Review Kit profile with known fields and string values.'
+    if (!f || typeof v !== 'string') return 'Use an exported answers file with known fields and plain text values.'
     if (v.length > (f.type === 'textarea' ? 1500 : 500)) return 'Shorten the answer for “' + f.label + '”.'
     if (invalidChars.test(v) || (f.type !== 'textarea' && /[\r\n\t]/.test(v))) return 'Remove control characters or extra lines from “' + f.label + '”.'
     if (looksPrivate(v)) return 'Remove possible credentials from “' + f.label + '”. Use the dedicated fields in App Store Connect.'
@@ -319,7 +347,7 @@ const ReviewKit = (() => {
     }
   }
 
-  return { sections, parse, audit }
+  return { sections, parse, audit, states, extras }
 })()
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ReviewKit

@@ -18,6 +18,12 @@ review-reply*.txt
 test-plan*.txt
 review-kit*.json
 review-output/
+connect*.json
+rejection*.txt
+feedback*.txt
+!examples/feedback.txt
+answers*.json
+store-listing*.txt
 coverage/
 *.zip
 *.tgz

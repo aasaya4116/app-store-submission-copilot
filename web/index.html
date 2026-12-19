@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-  <title>App Review Kit · App Store preflight</title>
+  <title>App Store Submission Copilot</title>
   <!-- STYLES -->
 </head>
 <body>
@@ -25,7 +25,7 @@
     <symbol id="sample" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 6h18M9 9v12"/></symbol>
   </svg>
 
-  <a class="skip" href="#form-title">Skip to questions</a>
+  <a class="skip" href="#tools">Skip to submission tools</a>
   <header>
     <div class="shell bar">
       <div class="brand">
@@ -34,7 +34,7 @@
           <path d="m4 19.5 16 9 16-9M4 27l16 9 16-9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="m14.5 12 4 3.2 7-6.5" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/>
         </svg>
-        App Review Kit
+        App Store Submission Copilot
       </div>
       <div class="files">
         <button type="button" id="new" class="quiet"><svg aria-hidden="true"><use href="#plus"/></svg>New</button>
@@ -49,13 +49,100 @@
     <noscript>Open the standalone HTML file in a browser with JavaScript enabled to run checks locally.</noscript>
     <div class="intro">
       <div>
-        <h1>App Store preflight</h1>
-        <p>Find gaps in your iOS submission and prepare notes for Apple.</p>
+        <h1>Prepare your app for review</h1>
+        <p>Check your listing, confirm your build and work through Apple’s feedback one step at a time.</p>
       </div>
       <button id="example" class="sample-btn outlined" type="button"><svg aria-hidden="true"><use href="#sample"/></svg><span>Try an example</span></button>
     </div>
 
-    <div class="workspace">
+    <nav id="tools" aria-label="Submission tools" tabindex="-1">
+      <button type="button" aria-controls="guide" aria-pressed="true">Guide</button>
+      <button type="button" aria-controls="checklist" aria-pressed="false">Checklist &amp; drafts</button>
+      <button type="button" aria-controls="listing" aria-pressed="false">Store listing</button>
+      <button type="button" aria-controls="screens" aria-pressed="false">Screenshots</button>
+      <button type="button" aria-controls="decoder" aria-pressed="false">Rejection decoder</button>
+      <button type="button" aria-controls="connect" aria-pressed="false">App Store Connect</button>
+    </nav>
+    <div class="context">
+      <span id="profile-label"></span>
+      <span><svg aria-hidden="true"><use href="#lock"/></svg>Local only · Export answers to resume</span>
+    </div>
+    <div class="split guide" id="guide">
+      <section class="panel tool" aria-label="Next action">
+        <div class="progress-copy">
+          <span id="guide-step" class="eyebrow"></span>
+          <span id="guide-count"></span>
+        </div>
+        <progress id="guide-progress" aria-label="Checks passed" value="0" max="1"></progress>
+        <div id="guide-body" tabindex="-1"></div>
+        <div class="actions" id="guide-actions"></div>
+      </section>
+      <aside class="panel tool">
+        <h2>Submission plan</h2>
+        <div id="plan-sections"></div>
+        <label for="review-state">Last status you confirmed</label>
+        <select id="review-state"></select>
+        <p class="caution" id="status-hint">Record the status in App Store Connect to see what comes next. Only Apple can approve your app.</p>
+      </aside>
+    </div>
+    <section id="decoder" class="split" hidden aria-labelledby="decoder-title">
+      <div class="panel tool">
+        <span class="eyebrow">Resubmission</span>
+        <h2 id="decoder-title">Decode a rejection</h2>
+        <p>Paste the relevant paragraphs and guideline numbers. Remove customer details, account information and private links first.</p>
+        <label for="feedback">Apple’s feedback</label>
+        <textarea id="feedback" rows="8" autocomplete="off" spellcheck="false" maxlength="50000" placeholder="Guideline 2.1 — We were unable to sign in with the demo account…"></textarea>
+        <p class="caution">Local pattern matching in English. The message stays out of your exports.</p>
+        <div class="buttons">
+          <button id="decode" class="primary">Decode feedback</button>
+          <button id="try-feedback" class="quiet">Use example</button>
+          <button id="clear-feedback" class="quiet">Clear</button>
+        </div>
+      </div>
+      <div id="remedies" class="panel tool" tabindex="-1" aria-live="polite"></div>
+    </section>
+    <section id="listing" class="split" hidden aria-labelledby="listing-title">
+      <div class="panel tool">
+        <span class="eyebrow">Product page</span>
+        <h2 id="listing-title">Draft your store listing</h2>
+        <p>Use public details and a short action for each feature. Changes here also update your answers.</p>
+        <div id="listing-fields"></div>
+      </div>
+      <div class="panel tool">
+        <h2>Listing draft</h2>
+        <p>Check every claim and suggested keyword. Remove brand names and irrelevant terms. Only reviewer notes belong in App Review Information.</p>
+        <div id="listing-output"></div>
+        <div class="buttons">
+          <button id="save-listing" class="primary">Download draft</button>
+          <button id="apply-keywords" class="outlined">Use keywords in checklist</button>
+        </div>
+      </div>
+    </section>
+    <section id="screens" class="panel tool" hidden aria-labelledby="screen-title">
+      <span class="eyebrow">Product page</span>
+      <h2 id="screen-title">Check your screenshots</h2>
+      <div id="screenshots-tool"></div>
+      <div class="buttons"><button id="review-shots" class="outlined">Review the screenshot question</button></div>
+    </section>
+    <section id="connect" class="split" hidden aria-labelledby="connect-title">
+      <div class="panel tool">
+        <span class="eyebrow">Optional · Read only</span>
+        <h2 id="connect-title">Check App Store Connect</h2>
+        <p>Use the kit’s local command to check one iOS version and language. Keep your private key out of the browser.</p>
+        <ol>
+          <li>Download the full repository and follow <strong>docs/connect.md</strong> to set up a team key in your shell.</li>
+          <li>In the repository folder, replace the example Apple ID and version with yours. Run this with Node.js 20 or later.</li>
+        </ol>
+        <pre>node bin/review.cjs connect --app-id 1234567890 --version 1.2.0 --locale en-US --json &gt; connect.local.json</pre>
+        <p class="caution">In Windows PowerShell 5.1, replace the redirection with <code>| Set-Content -Encoding UTF8 connect.local.json</code>.</p>
+        <label for="report-file">Open the resulting JSON report</label>
+        <input id="report-file" type="file" accept=".json,application/json">
+        <p class="caution">One snapshot at a time. Re-run after changes. Reports and images are excluded from answer exports.</p>
+        <div class="buttons"><button id="clear-report" class="outlined" hidden>Remove report</button></div>
+      </div>
+      <div id="connect-output" class="panel tool" tabindex="-1"></div>
+    </section>
+    <div class="workspace" id="checklist" hidden>
       <nav class="steps" aria-label="Submission sections">
         <div class="progress-copy">
           <span class="eyebrow">Answered</span>
@@ -115,10 +202,10 @@
       </aside>
     </div>
   </main>
-  <footer class="shell">Independent open-source tool. Unaffiliated with Apple.</footer>
+  <footer class="shell">Independent open-source software for founders and AI-assisted developers. Unaffiliated with Apple.</footer>
   <dialog aria-labelledby="replace-title" aria-describedby="replace-help">
     <h2 id="replace-title">Replace your answers?</h2>
-    <p id="replace-help">Your changes will be lost. Cancel and export a JSON file first if you want to keep them.</p>
+    <p id="replace-help">This clears your answers, screenshots, feedback and report. Export your answers first to keep a copy.</p>
     <form method="dialog" class="actions">
       <button class="quiet" value="cancel" autofocus>Cancel</button>
       <button class="primary" value="replace">Replace answers</button>

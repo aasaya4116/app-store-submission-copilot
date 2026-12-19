@@ -61,7 +61,7 @@ header { border-bottom: 1px solid var(--line); }
   justify-content: space-between;
   gap: 12px;
 }
-.bar { min-height: 75px; }
+.bar { min-height: 75px; flex-wrap: wrap; }
 .brand { font-size: 1.125rem; font-weight: 660; letter-spacing: -.025em; }
 .brand svg { color: var(--gold); width: 36px; height: 36px; stroke: none; }
 .intro { margin: clamp(28px, 4vw, 56px) 0 32px; flex-wrap: wrap; }
@@ -205,6 +205,11 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
 @media (min-width: 680px) and (max-width: 1199px) {
   .shell { max-width: 780px; }
   .questions, #checks, #drafts { padding: 28px; }
+}
+@media (min-width: 680px) and (max-width: 780px) {
+  .brand { font-size: 1rem; gap: 8px; }
+  .files { gap: 4px; }
+  .files button { padding-inline: 8px; }
 }
 @media (max-width: 679px) {
   .bar { flex-wrap: wrap; padding: 14px 0 8px; gap: 5px; }

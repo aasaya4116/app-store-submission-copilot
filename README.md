@@ -1,67 +1,80 @@
-# App Review Kit
+# App Store Submission Copilot
 
-Prepare an iOS app for Apple’s App Review, or work through a rejection one issue at a time. Get a list of open checks, a device test plan, reviewer notes, and a draft reply for resubmissions.
+**Prepare your iOS app for review, submit it to Apple and work through rejections one step at a time.**
 
-**No account, subscription, API key or installation needed for the browser version.** The checklist and command-line tools run locally. This independent project is unaffiliated with Apple.
+Built for first-time founders and AI-assisted developers, this open-source guide helps you draft your listing, check screenshots, confirm the right build and respond to App Review. Use it in a browser, in a terminal or with your coding agent.
+
+**[Download the standalone HTML](app-review-kit.html)** · [Use the agent](skills/app-review-preflight/SKILL.md) · [Connect to Apple](docs/connect.md)
 
 ## Try it in a minute
 
-1. Download [app-review-kit.html](app-review-kit.html) using the **Download raw file** button on GitHub. Open the saved file in your browser. You can also download the repository ZIP and open the file at its root.
-2. Select **Try an example**. The fictional birdwatching app has three blockers. Two URLs still point to example pages, and build 11 is selected for review even though build 12 was tested.
-3. Open **App Review** and change the selected build to `12`. The mismatch clears. Open **Drafts** to see how the tester can reproduce the fix.
-4. Choose **New** for your own app. **Export JSON** before closing the tab and use **Import** to resume. Exporting creates an unencrypted file.
+1. On GitHub, open the [standalone HTML file](app-review-kit.html), choose **Download raw file** and open the saved file in a browser. No install, account, API key or server required.
+2. Choose **Try an example**. Fieldnote, a fictional birding app, fixed a sign-in barrier in build 12. Build 11 is still selected for review and two URLs point to example pages.
+3. In **Submission plan**, choose **App Review**. Change the selected build to `12` to see the mismatch clear in the demo. Open **Checklist & drafts → Drafts → Reply to App Review** to see how a reviewer can retest the fix.
+4. Choose **New** for your app. **Export JSON** saves an unencrypted answers file. **Import** resumes it. Closing or refreshing the page clears the tab.
 
-## What it checks
+## Start where you’re stuck
 
-- **Access.** Separate useful signed-out actions from features that require an identity. An employee payroll app and a public field guide have different access needs.
-- **Accounts.** Identify how users initiate permanent deletion, including automatically created accounts. Plan a test with a disposable account separate from the reviewer login.
-- **Privacy and listing.** Check disclosure prompts, policy and support URL structure, keyword byte length, screenshots, age ratings and contact readiness.
-- **Release.** Compare the proposed, installed, selected and previously reviewed build numbers for a single app version. Confirm the version as well if build numbers repeat across versions.
-- **Resubmission.** Distinguish binary changes from corrections to metadata or server access. Record what changed and how Apple can reproduce the result.
+| You need to… | Open | What you get |
+| --- | --- | --- |
+| Submit for the first time | **Guide** | One next action based on your answers and the last status you confirmed. Track a draft, receipt, a rejection or a pending release. |
+| Explain the app | **Store listing** | Subtitle, description, keywords, promotional text, reviewer notes and update text from your own feature details. Character and UTF-8 byte counts are shown beside the drafts. |
+| Pick the right images | **Screenshots** | Local PNG and JPEG checks, device-size matching, ordering controls and a visual checklist for each image. |
+| Work out what Apple flagged | **Rejection decoder** | Paste redacted feedback for likely issues, suggested corrections and retests. Choose the primary issue to start a resubmission. |
+| Check Apple’s records | **App Store Connect** | Import a read-only report for one iOS version and language. See build, contact, copyright, listing and screenshot gaps. |
+| Prepare reviewer access and evidence | **Checklist & drafts** | Check account boundaries, deletion, privacy, device tests and build selection. Copy or download a test plan, notes and a reply. |
 
-Each finding links to Apple’s guidance. **Blockers** are issues to address before sending. **To verify** means evidence is missing or a manual check is needed. **Passed** reflects the answers and local validation only. A pass cannot establish that a service is live or predict approval.
+**Ready for Review** means the version is in a draft. **Waiting for Review** or **In Review** confirms Apple received it. The guide explains the next step for each [Apple status](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-submission-statuses/). It never submits, sends replies or releases an app.
+
+### How the checks work
+
+- The checklist adapts to the app. An app that creates guest accounts automatically has different deletion checks from one that never creates an account. A resubmission compares the prior build to the candidate and asks you to verify each correction.
+- **Blockers** need a fix. **To verify** means evidence is missing or a manual check is needed. **Passed** applies only to the stated check. Reports stay separate from your answers.
+- The browser uses local rules and templates. The decoder recognizes English phrases and guideline numbers. Ambiguous feedback needs human review. Confirm every claim, keyword, fix and placeholder before sending a draft.
+- Check **one display size and language at a time**, up to ten original iPhone or iPad captures. The browser tool limits files to 32 MiB each. You confirm what each screenshot shows, including personal data and paid features. Match the order in App Store Connect and verify the required devices there.
+- For optional live checks, [configure a local team key](docs/connect.md) and run the `connect` command. Import its JSON in **App Store Connect**, then confirm the status for the right app and version. Run again after changes. To try this without credentials, load Fieldnote and import the [fictional report](examples/fieldnote-report.json). Its selected build conflicts with the candidate.
 
 ## Use with a coding agent
 
-The [App Review Preflight skill](skills/app-review-preflight/SKILL.md) can guide a code review, including native iOS projects. Give a compatible agent the skill file or copy the `skills/app-review-preflight` folder into its skills directory. The skill also works without the CLI.
+Give a compatible agent the [skill file](skills/app-review-preflight/SKILL.md) or copy the `skills/app-review-preflight` folder into its skills directory. The skill works independently of the CLI, including on native iOS projects.
 
-> Use $app-review-preflight to trace the first launch, guest access and account deletion in this project. Tell me what you can prove from code, what I need to test on a phone, and what to put in App Review notes.
+> Use $app-review-preflight to guide my first submission. Start with what you can verify from the project. Ask for one device check at a time.
 
-> Apple flagged 2.1 because the demo login expired. We fixed access on the server. Help me identify the build to retest and draft a reply using only confirmed facts.
+> Apple flagged 5.1.1(v). Trace the guest path and public data requests. Help me prove what changed and draft a reply using only confirmed facts.
 
-Your agent provider’s data handling policies apply when you use an agent. Keep private material out of prompts.
+Your agent provider’s data handling policies apply to anything you share with it.
 
 ## Use from a terminal
 
-Requires Node.js 20 or newer. No package install is needed. Run from the repository root.
+Run from the repository root with Node.js 20 or newer. No package install is needed.
 
 ```sh
-node bin/review.cjs check examples/fieldnote.json
-node bin/review.cjs inspect ./path/to/expo-app
-node bin/review.cjs inspect ./path/to/expo-app --json
-node bin/review.cjs template
-node bin/review.cjs check review-answers.json --json --strict
+node bin/review.cjs guide examples/fieldnote.json
+node bin/review.cjs listing examples/fieldnote.json
+node bin/review.cjs decode examples/feedback.txt
+node bin/review.cjs guide examples/fieldnote.json --report examples/fieldnote-report.json
+node bin/review.cjs check examples/fieldnote.json --json --strict
 ```
 
-- `inspect` reads only static `app.json`, `eas.json` and `package.json` files in the selected Expo directory, up to 1 MiB each. Dynamic config is never run. With `--json` it prints only starter answers that can be imported into the browser. Confirm the public app name and actual build before relying on these hints.
-- `template` prints a blank JSON object with every possible question key. The simplest way to prepare an input file is to export answers from the browser. Only relevant questions count. See [the example](examples/fieldnote.json) and [the field definitions](src/review.js) for accepted values.
-- `check` reads one local UTF-8 JSON profile up to 128 KiB. It prints findings and drafts. `--json` returns the **report**, which differs from an answers file. `--strict` returns exit code 1 for any blocker or unverified item. Otherwise successful runs return 0. Invalid input or usage returns 2.
+- `guide` gives the next action. `listing` drafts copy from the same answers. Add one real action per line in `features`, comma-separated `searchTerms` and customer-facing `whatsNew` for updates. `reviewState` records the last status you confirmed. See the [supported values](src/review.js).
+- `decode` reads a redacted UTF-8 text file with up to 50,000 characters. `check` prints findings and drafts. Use `--json` for machine-readable results. Reports are separate from profiles. Input files are limited to 128 KiB. `check --strict` exits 1 for any blocker or unverified answer. Success exits 0 and invalid input or usage exits 2.
+- `node bin/review.cjs template` prints a blank answers profile. `node bin/review.cjs inspect ./path/to/expo-app --json` prepares importable hints from static `app.json`, `eas.json` and `package.json` files up to 1 MiB each. It never runs dynamic project configuration. Confirm the latest build, especially with remote versioning.
+- `node bin/review.cjs connect --app-id 1234567890 --version 1.2.3 --locale en-US --json` reads Apple’s API. Use your own ID and version. See [setup and troubleshooting](docs/connect.md).
 
-## Privacy and scope
+## Privacy and limits
 
-The HTML and CLI use no analytics, external assets or background requests. Apple reference links open only when you follow them. Input checks catch some obvious credentials, but **never enter secrets or personal records**. Use App Store Connect’s dedicated fields for demo credentials. Keep exported answers, drafts and terminal output private and out of Git and public CI logs.
+The standalone HTML has no analytics, external assets, background requests or persistent storage. Apple guidance links open when you follow them. Exports exclude pasted feedback, screenshot files and imported reports. **Keep passwords, keys and personal records out of every profile.** Use App Store Connect’s dedicated fields for demo credentials. Keep exports and logs private.
 
-The kit does not sign in, inspect live URLs, submit builds, publish releases, or determine legal compliance. It covers common submission issues. Apps with purchases, user-generated content, children’s data or other specialized features need additional checks. Verify current requirements and remove draft warnings and placeholders before sending anything.
+Only the optional `connect` command contacts Apple. It uses GET requests and leaves contact and listing values out of reports. The copilot cannot establish that public pages work, certify compliance or guarantee approval. Check the current rules for your app, particularly purchases, user-generated content and children’s data.
 
-## Official references
+## Apple references
 
 - [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) and [account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion)
-- [App privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/) and [version metadata](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/)
-- [Choose a build](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/) and [submit for review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)
-- [Reply to App Review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages) and [resolve a rejection](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/manage-a-submission-with-unresolved-issues)
+- [App privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/), [app name and subtitle](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information/), [version metadata](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/) and [screenshot sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- [Select a build](https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit/), [submit for review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/), [reply to App Review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/) and [resolve a rejection](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/manage-a-submission-with-unresolved-issues/)
 
 ## Contributing
 
-Use fictional examples and link the relevant Apple source when changing a rule. Add a test for a matching case and a counterexample. Edit `src/` and `web/`, then run `npm run build` to regenerate the standalone HTML and `npm run check` to verify the tests and generated file. Include both source and regenerated output in your pull request. Please avoid real app records, rejection screenshots or private logs in issues and fixtures.
+Use fictional examples and link to Apple’s guidance when changing a rule. Add a matching case and a counterexample. Edit `src/` and `web/`, then run `npm run build` and `npm run check`. Include the regenerated standalone HTML in your pull request. To test the browser flows, run `node scripts/browser-check.cjs "/path/to/chrome"` with a local Chrome or Chromium executable. The test uses temporary profiles and synthetic data.
 
-[MIT license](LICENSE)
+Independent project, unaffiliated with Apple. [MIT license](LICENSE)

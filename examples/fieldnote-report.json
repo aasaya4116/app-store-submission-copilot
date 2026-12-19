@@ -1,0 +1,16 @@
+{
+  "kind": "app-review-kit/connect-v1",
+  "version": "1.2.0",
+  "build": "11",
+  "state": "REJECTED",
+  "locale": "en-US",
+  "checks": [
+    { "field": "build", "title": "Selected build", "status": "pass", "detail": "Processing succeeded. Match this build to your device tests." },
+    { "field": "contact", "title": "Review contact", "status": "pass", "detail": "All contact fields are filled. Confirm someone can respond." },
+    { "field": "", "title": "Copyright", "status": "pass", "detail": "Field populated. Check accuracy before submitting." },
+    { "field": "description", "title": "Description", "status": "pass", "detail": "Field populated. Check accuracy before submitting." },
+    { "field": "keywords", "title": "Keywords", "status": "pass", "detail": "Field populated. Check accuracy before submitting." },
+    { "field": "supportUrl", "title": "Support URL", "status": "block", "detail": "Add the full public support URL." },
+    { "field": "screenshots", "title": "Screenshot uploads", "status": "verify", "detail": "Check uploads and any inherited primary-language screenshots in Media Manager." }
+  ]
+}

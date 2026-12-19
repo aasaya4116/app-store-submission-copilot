@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-  <title>App Review Kit · App Store preflight</title>
+  <title>App Store Submission Copilot</title>
   <style>
 :root {
   color-scheme: dark;
@@ -71,7 +71,7 @@ header { border-bottom: 1px solid var(--line); }
   justify-content: space-between;
   gap: 12px;
 }
-.bar { min-height: 75px; }
+.bar { min-height: 75px; flex-wrap: wrap; }
 .brand { font-size: 1.125rem; font-weight: 660; letter-spacing: -.025em; }
 .brand svg { color: var(--gold); width: 36px; height: 36px; stroke: none; }
 .intro { margin: clamp(28px, 4vw, 56px) 0 32px; flex-wrap: wrap; }
@@ -216,6 +216,11 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
   .shell { max-width: 780px; }
   .questions, #checks, #drafts { padding: 28px; }
 }
+@media (min-width: 680px) and (max-width: 780px) {
+  .brand { font-size: 1rem; gap: 8px; }
+  .files { gap: 4px; }
+  .files button { padding-inline: 8px; }
+}
 @media (max-width: 679px) {
   .bar { flex-wrap: wrap; padding: 14px 0 8px; gap: 5px; }
   .brand { font-size: 1.0625rem; }
@@ -244,6 +249,143 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; }
 }
+
+#tools { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-block: 6px; border-block: 1px solid var(--line); }
+#tools button { color: #bcbcc5; font-weight: 540; border-radius: 8px; }
+#tools button[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold); }
+.context, .context span { display: flex; align-items: center; gap: 8px; }
+.context { justify-content: space-between; margin: 16px 0 22px; color: var(--muted); font-size: .8125rem; flex-wrap: wrap; }
+.context svg { width: 14px; }
+.split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.22fr); align-items: start; gap: 24px; }
+.guide { grid-template-columns: minmax(0,1.85fr) minmax(320px,1fr); }
+.tool { padding: var(--pad); min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 16px; }
+.tool h2 { font-size: 1.45rem; margin: 12px 0; }
+.tool h2:first-child { margin-top: 0; }
+.tool h3 { font-size: 1.0625rem; line-height: 1.35; margin: 8px 0; }
+.tool p, .tool li, .tool pre { line-height: 1.6; }
+.tool ol { padding-left: 24px; font-size: .9375rem; }
+.tool li + li { margin-top: 8px; }
+.tool pre { font: .875rem/1.55 system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+#connect pre { background: var(--bg); border-radius: 8px; padding: 16px; font-family: ui-monospace, monospace; margin-top: 16px; user-select: all; }
+.tool article { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+.tool article .eyebrow { color: var(--tone); }
+.tool > label, #listing-fields .field { margin-top: 22px; }
+.tool .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+.tool .reference, .tool .quiet { color: var(--gold); }
+.tool .reference { padding: 8px 0; font-weight: 500; font-size: .875rem; }
+.tool .reference svg { width: 14px; }
+.tool .warning { color: var(--red); }
+.tool button:disabled { opacity: .54; cursor: default; }
+#guide-body { padding: clamp(24px, 4vw, 48px) 0; }
+#guide-body .field { display: flex; flex-direction: column; gap: 16px; }
+#guide-body label { font-size: clamp(1.45rem, 2.3vw, 2rem); font-weight: 620; line-height: 1.2; margin: 0; letter-spacing: -.025em; }
+#guide-body .field p { font-size: .9375rem; margin: 0; }
+#guide-body .field [id^="guide-help"] { order: -1; }
+#guide-body label { order: -2; }
+#guide-body .field :is(input,select,textarea) { margin-top: 6px; }
+#guide-body :is(a, button), #connect-output > button { margin: 16px 16px 0 0; }
+#guide-body .location { font-size: .8125rem; margin-top: 16px; color: #c6c6cc; }
+#guide-body .reference { color: var(--muted); }
+#guide-count, .counter, .plan-count { color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+#plan-sections { margin: 18px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.plan-row { width: 100%; text-align: left; justify-content: start; padding-inline: 4px; gap: 12px; font-weight: 520; border-radius: 6px; }
+.plan-index { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; border: 1px solid #46464e; color: var(--muted); font-size: .8125rem; }
+.plan-row[data-status="pass"] .plan-index { color: var(--green); border-color: #275348; }
+.plan-row[data-status="block"] .plan-index { color: var(--red); border-color: #813e3e; }
+.plan-count { margin-left: auto; color: var(--tone); }
+#remedies .reference { display: flex; justify-content: start; margin: 10px 0; }
+#listing-output { margin-top: 16px; }
+#listing-output h3 { margin-right: auto; }
+#listing-output .progress-copy { flex-wrap: wrap; gap: 4px 10px; }
+#listing-output article:last-child pre { max-height: 300px; overflow-y: auto; }
+@media (hover:hover) {
+  #tools button:hover, .tool .reference:hover, .plan-row:hover { color: var(--gold); background: var(--gold-soft); }
+}
+@media (max-width: 970px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 679px) {
+  .intro { margin: 18px 0; gap: 8px; }
+  .intro p { display: none; }
+  .intro h1 { font-size: 1.375rem; }
+  .sample-btn { font-size: .8125rem; border: 0; padding: 0; }
+  #tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; }
+  #tools button { padding: 8px 4px; font-size: .8125rem; }
+  .context { margin: 14px 0; }
+  .context, .tool .actions { flex-wrap: wrap; }
+  #guide-body .field { gap: 12px; }
+  .tool .actions button { padding: 8px 12px; }
+}
+
+#screenshots-tool {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.shots-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.shots-bar a { padding: 4px 0; margin-right: 10px; color: var(--gold); font-size: .8125rem; }
+.shots-bar a:hover { text-decoration: underline; }
+.shots-bar button:disabled { opacity: .5; cursor: default; }
+.shots-summary { color: var(--tone); font-weight: 550; }
+.shots-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  align-items: start;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.shots-list:empty { display: none; }
+.shots-list li {
+  background: var(--bg);
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.shots-list .shots-bar { gap: 6px; grid-column: 1 / -1; }
+.shots-list .shots-bar button { padding-inline: 10px; font-size: .8125rem; }
+.shots-meta bdi { display: block; margin: 4px 0; font-weight: 600; }
+.shots-meta p { font-size: .8125rem; }
+.shots-meta .shots-issue { margin-top: 6px; color: var(--red); }
+.shots-preview { border-radius: 8px; padding: 0; align-self: center; cursor: zoom-in; }
+.shots-preview img { display: block; width: 100%; max-height: 260px; object-fit: contain; }
+.shots-large .shots-preview { cursor: zoom-out; }
+.shots-large .shots-preview img { max-height: 75vh; }
+.shots-review label { font-size: .875rem; margin: 0; }
+.shots-review select { margin: 6px 0; font-size: 1rem; }
+.shots-review .shots-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 6px;
+  font-weight: 450;
+  cursor: pointer;
+}
+.shots-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+@container (min-width: 480px) {
+  .shots-list li:not(.shots-large):has(.shots-preview) {
+    grid-template-columns: minmax(140px, 35%) minmax(0, 1fr);
+    gap: 12px 20px;
+  }
+  .shots-list li:not(.shots-large) .shots-preview { grid-row: 1 / 3; grid-column: 1; }
+  .shots-list li.shots-large { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -262,7 +404,7 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
     <symbol id="sample" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 6h18M9 9v12"/></symbol>
   </svg>
 
-  <a class="skip" href="#form-title">Skip to questions</a>
+  <a class="skip" href="#tools">Skip to submission tools</a>
   <header>
     <div class="shell bar">
       <div class="brand">
@@ -271,7 +413,7 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
           <path d="m4 19.5 16 9 16-9M4 27l16 9 16-9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="m14.5 12 4 3.2 7-6.5" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/>
         </svg>
-        App Review Kit
+        App Store Submission Copilot
       </div>
       <div class="files">
         <button type="button" id="new" class="quiet"><svg aria-hidden="true"><use href="#plus"/></svg>New</button>
@@ -286,13 +428,100 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
     <noscript>Open the standalone HTML file in a browser with JavaScript enabled to run checks locally.</noscript>
     <div class="intro">
       <div>
-        <h1>App Store preflight</h1>
-        <p>Find gaps in your iOS submission and prepare notes for Apple.</p>
+        <h1>Prepare your app for review</h1>
+        <p>Check your listing, confirm your build and work through Apple’s feedback one step at a time.</p>
       </div>
       <button id="example" class="sample-btn outlined" type="button"><svg aria-hidden="true"><use href="#sample"/></svg><span>Try an example</span></button>
     </div>
 
-    <div class="workspace">
+    <nav id="tools" aria-label="Submission tools" tabindex="-1">
+      <button type="button" aria-controls="guide" aria-pressed="true">Guide</button>
+      <button type="button" aria-controls="checklist" aria-pressed="false">Checklist &amp; drafts</button>
+      <button type="button" aria-controls="listing" aria-pressed="false">Store listing</button>
+      <button type="button" aria-controls="screens" aria-pressed="false">Screenshots</button>
+      <button type="button" aria-controls="decoder" aria-pressed="false">Rejection decoder</button>
+      <button type="button" aria-controls="connect" aria-pressed="false">App Store Connect</button>
+    </nav>
+    <div class="context">
+      <span id="profile-label"></span>
+      <span><svg aria-hidden="true"><use href="#lock"/></svg>Local only · Export answers to resume</span>
+    </div>
+    <div class="split guide" id="guide">
+      <section class="panel tool" aria-label="Next action">
+        <div class="progress-copy">
+          <span id="guide-step" class="eyebrow"></span>
+          <span id="guide-count"></span>
+        </div>
+        <progress id="guide-progress" aria-label="Checks passed" value="0" max="1"></progress>
+        <div id="guide-body" tabindex="-1"></div>
+        <div class="actions" id="guide-actions"></div>
+      </section>
+      <aside class="panel tool">
+        <h2>Submission plan</h2>
+        <div id="plan-sections"></div>
+        <label for="review-state">Last status you confirmed</label>
+        <select id="review-state"></select>
+        <p class="caution" id="status-hint">Record the status in App Store Connect to see what comes next. Only Apple can approve your app.</p>
+      </aside>
+    </div>
+    <section id="decoder" class="split" hidden aria-labelledby="decoder-title">
+      <div class="panel tool">
+        <span class="eyebrow">Resubmission</span>
+        <h2 id="decoder-title">Decode a rejection</h2>
+        <p>Paste the relevant paragraphs and guideline numbers. Remove customer details, account information and private links first.</p>
+        <label for="feedback">Apple’s feedback</label>
+        <textarea id="feedback" rows="8" autocomplete="off" spellcheck="false" maxlength="50000" placeholder="Guideline 2.1 — We were unable to sign in with the demo account…"></textarea>
+        <p class="caution">Local pattern matching in English. The message stays out of your exports.</p>
+        <div class="buttons">
+          <button id="decode" class="primary">Decode feedback</button>
+          <button id="try-feedback" class="quiet">Use example</button>
+          <button id="clear-feedback" class="quiet">Clear</button>
+        </div>
+      </div>
+      <div id="remedies" class="panel tool" tabindex="-1" aria-live="polite"></div>
+    </section>
+    <section id="listing" class="split" hidden aria-labelledby="listing-title">
+      <div class="panel tool">
+        <span class="eyebrow">Product page</span>
+        <h2 id="listing-title">Draft your store listing</h2>
+        <p>Use public details and a short action for each feature. Changes here also update your answers.</p>
+        <div id="listing-fields"></div>
+      </div>
+      <div class="panel tool">
+        <h2>Listing draft</h2>
+        <p>Check every claim and suggested keyword. Remove brand names and irrelevant terms. Only reviewer notes belong in App Review Information.</p>
+        <div id="listing-output"></div>
+        <div class="buttons">
+          <button id="save-listing" class="primary">Download draft</button>
+          <button id="apply-keywords" class="outlined">Use keywords in checklist</button>
+        </div>
+      </div>
+    </section>
+    <section id="screens" class="panel tool" hidden aria-labelledby="screen-title">
+      <span class="eyebrow">Product page</span>
+      <h2 id="screen-title">Check your screenshots</h2>
+      <div id="screenshots-tool"></div>
+      <div class="buttons"><button id="review-shots" class="outlined">Review the screenshot question</button></div>
+    </section>
+    <section id="connect" class="split" hidden aria-labelledby="connect-title">
+      <div class="panel tool">
+        <span class="eyebrow">Optional · Read only</span>
+        <h2 id="connect-title">Check App Store Connect</h2>
+        <p>Use the kit’s local command to check one iOS version and language. Keep your private key out of the browser.</p>
+        <ol>
+          <li>Download the full repository and follow <strong>docs/connect.md</strong> to set up a team key in your shell.</li>
+          <li>In the repository folder, replace the example Apple ID and version with yours. Run this with Node.js 20 or later.</li>
+        </ol>
+        <pre>node bin/review.cjs connect --app-id 1234567890 --version 1.2.0 --locale en-US --json &gt; connect.local.json</pre>
+        <p class="caution">In Windows PowerShell 5.1, replace the redirection with <code>| Set-Content -Encoding UTF8 connect.local.json</code>.</p>
+        <label for="report-file">Open the resulting JSON report</label>
+        <input id="report-file" type="file" accept=".json,application/json">
+        <p class="caution">One snapshot at a time. Re-run after changes. Reports and images are excluded from answer exports.</p>
+        <div class="buttons"><button id="clear-report" class="outlined" hidden>Remove report</button></div>
+      </div>
+      <div id="connect-output" class="panel tool" tabindex="-1"></div>
+    </section>
+    <div class="workspace" id="checklist" hidden>
       <nav class="steps" aria-label="Submission sections">
         <div class="progress-copy">
           <span class="eyebrow">Answered</span>
@@ -352,10 +581,10 @@ dialog::backdrop { background: rgba(0,0,0,.77); }
       </aside>
     </div>
   </main>
-  <footer class="shell">Independent open-source tool. Unaffiliated with Apple.</footer>
+  <footer class="shell">Independent open-source software for founders and AI-assisted developers. Unaffiliated with Apple.</footer>
   <dialog aria-labelledby="replace-title" aria-describedby="replace-help">
     <h2 id="replace-title">Replace your answers?</h2>
-    <p id="replace-help">Your changes will be lost. Cancel and export a JSON file first if you want to keep them.</p>
+    <p id="replace-help">This clears your answers, screenshots, feedback and report. Export your answers first to keep a copy.</p>
     <form method="dialog" class="actions">
       <button class="quiet" value="cancel" autofocus>Cancel</button>
       <button class="primary" value="replace">Replace answers</button>
@@ -562,7 +791,35 @@ const ReviewKit = (() => {
     }
   ]
 
-  const fields = new Map(groups.flatMap(group => group.fields).map(item => [item.id, item]))
+  // Optional working material belongs to a profile but is never counted as
+  // evidence for the checklist. Keep the original flat JSON format.
+  const states = {
+    PREPARE_FOR_SUBMISSION: 'Prepare for Submission',
+    READY_FOR_REVIEW: 'Ready for Review',
+    WAITING_FOR_REVIEW: 'Waiting for Review',
+    IN_REVIEW: 'In Review',
+    ACCEPTED: 'Accepted',
+    INVALID_BINARY: 'Invalid Binary',
+    WAITING_FOR_EXPORT_COMPLIANCE: 'Waiting for Export Compliance',
+    DEVELOPER_REJECTED: 'Developer Rejected',
+    REPLACED_WITH_NEW_VERSION: 'Replaced with New Version',
+    REJECTED: 'Rejected',
+    METADATA_REJECTED: 'Metadata Rejected',
+    UNRESOLVED_ISSUES: 'Unresolved Issues',
+    PENDING_DEVELOPER_RELEASE: 'Pending Developer Release',
+    PENDING_APPLE_RELEASE: 'Pending Apple Release',
+    PROCESSING_FOR_DISTRIBUTION: 'Processing for Distribution',
+    READY_FOR_DISTRIBUTION: 'Ready for Distribution'
+  }
+  const extras = [
+    question('features', 'What can people do?', 'listing', 'One real feature per line. Start with an action, such as “Log a sighting”.', {
+      type: 'textarea', placeholder: 'Find birds by name\nListen to their calls\nSave sightings to a private journal'
+    }),
+    question('searchTerms', 'Extra search terms', 'listing', 'Optional. Separate phrases with commas and leave out other brands.', { placeholder: 'wildlife,birding,nature' }),
+    question('whatsNew', 'What changed for customers?', 'listing', 'For updates only. Describe changes people can use in this version.', { type: 'textarea' }),
+    select('reviewState', 'Last status you confirmed', 'submit', 'Use the status of this version in App Store Connect.', states)
+  ]
+  const fields = new Map([...groups.flatMap(group => group.fields), ...extras].map(item => [item.id, item]))
   const sections = (d = {}, all = false) => groups.map(group => ({
     ...group, fields: group.fields.filter(f => all || !f.when || f.when(d))
   }))
@@ -572,7 +829,7 @@ const ReviewKit = (() => {
     /(?:password|passcode|token|api[_ -]?key|secret)\s*[:=]\s*\S|-----BEGIN [\w ]*PRIVATE KEY-----|(?:^|\s)Bearer\s+\S+|(?:https?:\/\/)[^/\s]+@|(?:^|\s)sk-[A-Za-z0-9_-]{16,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/i.test(value)
   const invalidChars = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/
   function problem(f, v) {
-    if (!f || typeof v !== 'string') return 'Use a flat App Review Kit profile with known fields and string values.'
+    if (!f || typeof v !== 'string') return 'Use an exported answers file with known fields and plain text values.'
     if (v.length > (f.type === 'textarea' ? 1500 : 500)) return 'Shorten the answer for “' + f.label + '”.'
     if (invalidChars.test(v) || (f.type !== 'textarea' && /[\r\n\t]/.test(v))) return 'Remove control characters or extra lines from “' + f.label + '”.'
     if (looksPrivate(v)) return 'Remove possible credentials from “' + f.label + '”. Use the dedicated fields in App Store Connect.'
@@ -684,13 +941,1082 @@ const ReviewKit = (() => {
     }
   }
 
-  return { sections, parse, audit }
+  return { sections, parse, audit, states, extras }
 })()
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ReviewKit
 
 ;
-ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build":"12","purpose":"Birdwatchers can browse a field guide and keep a personal journal of sightings.","access":"mixed","guestPath":"Tap Browse as guest, open Field Guide and search for Robin. Tap the bird to see its habitat and calls.","accountReason":"Only a signed-in observer can save private sightings and sync them across devices.","reviewer":"credentials","signup":"yes","deletion":"app","deletePath":"Open Profile → Account → Delete account and confirm the permanent deletion.","privacyUrl":"https://example.org/privacy","policyVisible":"yes","disclosures":"yes","permissions":"yes","supportUrl":"https://example.org/support","keywords":"birding,birds,field guide,nature","description":"yes","screenshots":"yes","ageRating":"yes","contact":"yes","testedBuild":"12","smoke":"yes","guestTest":"yes","demoTest":"yes","deleteTest":"yes","steps":"Sign in and open Field Guide. Choose Robin, tap Log sighting and save. The sighting appears in Journal.","reason":"access","fix":"binary","priorBuild":"11","change":"The field guide now opens without registration. Sign-in is prompted when saving a private sighting.","retest":"From a signed-out launch, tap Browse as guest. Open Robin, tap Log sighting, then Not now. The bird details remain available.","resolved":"yes","selectedBuild":"11"};
+'use strict'
+
+const Guide = (() => {
+  const kit = typeof module !== 'undefined' && module.exports ? require('./review.js') : ReviewKit
+  const help = 'https://developer.apple.com/help/app-store-connect/'
+  const statusPage = help + 'reference/app-information/app-and-submission-statuses/'
+  const submitPage = help + 'manage-submissions-to-app-review/submit-an-app/'
+  const retryPage = help + 'manage-submissions-to-app-review/manage-a-submission-with-unresolved-issues/'
+  const rejectStates = ['REJECTED', 'METADATA_REJECTED', 'UNRESOLVED_ISSUES']
+  const versionPage = 'App Store Connect → Apps → Your app → iOS version'
+  const info = 'App Store Connect → Apps → Your app → App Information'
+  const locations = {
+    name: info, version: versionPage, build: 'App Store Connect → Your app → TestFlight → iOS Builds',
+    reviewer: versionPage + ' → App Review Information',
+    privacyUrl: 'App Store Connect → Your app → App Privacy',
+    disclosures: 'App Store Connect → Your app → App Privacy',
+    keywords: versionPage, description: versionPage, supportUrl: versionPage,
+    ageRating: info + ' → Age Ratings', screenshots: versionPage + ' → App Previews and Screenshots',
+    contact: versionPage + ' → App Review Information',
+    reason: 'App Store Connect → Your app → App Review → Latest message',
+    priorBuild: 'App Store Connect → Your app → App Review → Review Environment',
+    selectedBuild: versionPage + ' → Build', release: versionPage + ' → App Store Version Release'
+  }
+  const followUp = {
+    ACCEPTED: ['Check the other submission items', 'This item passed. Open App Review and resolve or remove the rejected items in the same submission before expecting a release.'],
+    INVALID_BINARY: ['Select a compliant build', 'Review Apple’s binary requirements. Select or upload a compliant build, repeat device tests, then confirm the new status.'],
+    WAITING_FOR_EXPORT_COMPLIANCE: ['Wait for export review', 'Check whether Apple requested more information about the submitted export documentation.'],
+    DEVELOPER_REJECTED: ['Review the withdrawal', 'This version was removed from review. Confirm which build to use, then return to preparation when ready.'],
+    REPLACED_WITH_NEW_VERSION: ['Find the current version', 'This version was replaced. Start a new profile or import the answers for the active version.'],
+    WAITING_FOR_REVIEW: ['Apple received the submission', 'Keep live services and reviewer access available. Check App Review for messages and record the next status here.'],
+    IN_REVIEW: ['Review is underway', 'Check for questions in App Review. Respond with the requested evidence and keep the selected build accessible.'],
+    PENDING_DEVELOPER_RELEASE: ['Choose when to release', 'Apple accepted this version. Confirm the release plan, agreements and availability before using Release This Version in App Store Connect.'],
+    PENDING_APPLE_RELEASE: ['Waiting for Apple to release', 'Check the target operating system and planned availability. Apple is holding this version for the OS release.'],
+    PROCESSING_FOR_DISTRIBUTION: ['Distribution is processing', 'Wait for processing to finish, then check availability in each intended storefront.'],
+    READY_FOR_DISTRIBUTION: ['Verify storefront availability', 'Apple accepted this version. Confirm agreements, regions and release timing, then check the public listing and install the released version.']
+  }
+  const aliases = new Map([
+    ['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION'],
+    ['PROCESSING_FOR_APP_STORE', 'PROCESSING_FOR_DISTRIBUTION']
+  ])
+  const statusKey = state => aliases.get(state) || (Object.hasOwn(kit.states, state) ? state : '')
+
+  // A snapshot supplies evidence only. Never import it as user answers or
+  // follow URLs, commands or HTML from the report.
+  function parseSnapshot(input) {
+    const invalid = () => { throw new Error('Use a JSON report from the connect command. Do not select an API key or an answers file.') }
+    const clean = (s, max) => typeof s === 'string' && s.length <= max &&
+      !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(s)
+    if (input?.kind !== 'app-review-kit/connect-v1' || !Array.isArray(input.checks) ||
+        !input.checks.length || input.checks.length > 100) invalid()
+    const { kind, version, build, locale, state } = input
+    if (![version, build, locale, state].every(s => clean(s, 100)) ||
+        !version || !/^[A-Za-z0-9-]+$/.test(locale) || !/^[A-Z_0-9]*$/.test(state)) invalid()
+    const checks = input.checks.map(c => {
+      if (!c || !['pass', 'verify', 'block'].includes(c.status) ||
+          !clean(c.field, 60) || !clean(c.title, 250) || !clean(c.detail, 1500)) invalid()
+      return { field: c.field, title: c.title, detail: c.detail, status: c.status }
+    })
+    return { kind, version, build, locale, state, checks }
+  }
+
+  function mismatch(d, snapshot) {
+    if (d.version && d.version.trim() !== snapshot.version) return 'The report is for another version. Check the candidate and import the correct version.'
+    if (d.build && snapshot.build && d.build.trim() !== snapshot.build) return 'The selected build in the report differs from your candidate. Confirm the version and build on Apple’s version page.'
+    return ''
+  }
+
+  function plan(data, { report = kit.audit(data), snapshot, batch } = {}) {
+    const { checks } = report
+    const pending = checks.filter(c => c.status !== 'pass')
+    const state = statusKey(data.reviewState)
+    const next = (action, title, detail, source = statusPage, field = '') =>
+      ({ action, title, detail, field, source, state, location: locations[field] || '', open: pending.length, total: checks.length })
+    if (snapshot) {
+      const conflict = mismatch(data, snapshot)
+      if (conflict) return next('connect', 'Check the imported report', conflict)
+      const suggested = statusKey(snapshot.state)
+      if (!suggested || (suggested !== state && (state || suggested !== 'PREPARE_FOR_SUBMISSION'))) {
+        return next('connect', 'Confirm the review status', 'The report shows ' +
+          (kit.states[suggested] || 'an unfamiliar status') +
+          '. Confirm this app and version before recording the status, or remove an outdated report.')
+      }
+    }
+    if (Object.hasOwn(followUp, state)) return next('status', ...followUp[state])
+    if (rejectStates.includes(state) && data.stage !== 'retry') {
+      return next('decoder', 'Work through Apple’s feedback', 'Read the latest message for this version. Decode each issue, then start a resubmission to prepare a reply.', retryPage)
+    }
+    if (snapshot) {
+      const blocker = snapshot.checks.find(c => c.status === 'block')
+      if (blocker) return next('connect', blocker.title, blocker.detail)
+    }
+    if (batch && batch.status !== 'pass') return next('screenshots', 'Finish checking your screenshots', batch.detail, help + 'reference/app-information/screenshot-specifications/')
+    if (state === 'READY_FOR_REVIEW' && pending.length && !pending.some(c => c.status === 'block')) {
+      return next('checklist', 'Your submission is still a draft', 'Open App Review in App Store Connect and confirm the items and build. Review the remaining checks here before choosing Submit for Review. Waiting for Review or In Review confirms receipt.', submitPage)
+    }
+    // Resolve known problems before missing answers. After a rejection, anchor
+    // the correction to the affected guideline before the general checklist.
+    const issue = pending.find(c => c.status === 'block') ||
+      (data.stage === 'retry' && pending.find(c => ['reason', 'otherIssue', 'fix'].includes(c.field))) || pending[0]
+    if (issue) return next('question', issue.title, issue.detail, issue.source, issue.field)
+    const unknown = snapshot?.checks.find(c => c.status === 'verify')
+    if (unknown) return next('connect', 'Verify ' + unknown.title, unknown.detail + ' Confirm it in App Store Connect, then refresh or remove this report.')
+    if (state === 'READY_FOR_REVIEW') {
+      return next('drafts', 'Finish the draft submission', 'Ready for Review means the draft still needs to be sent. Review the items, choose Submit for Review in App Store Connect and verify the status changes to Waiting for Review or In Review.', submitPage)
+    }
+    if (data.stage === 'retry') {
+      return next('drafts', 'Review the correction and reply', 'Check every reported issue, evidence and build selection. In App Review, address the affected items and resubmit the corrected submission. Confirm its status afterward.', retryPage)
+    }
+    return next('drafts', 'Check your draft in App Store Connect', 'Read your notes and verify every required field and release choice. Choose Add for Review to create or join a draft. Confirm Ready for Review here for the next step.', submitPage)
+  }
+
+  return { plan, parseSnapshot, mismatch, statusKey, locations }
+})()
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Guide
+
+;
+'use strict'
+
+const Listing = (() => {
+  const kit = typeof module !== 'undefined' && module.exports ? require('./review.js') : ReviewKit
+  const size = text => [...text].length
+  const bytes = text => new TextEncoder().encode(text).length
+  const sentence = text => /[.!?。！？]$/.test(text) ? text : text + '.'
+  const line = text => (text || '').replace(/\s+/gu, ' ').trim()
+  const limits = { subtitle: 30, description: 4000, keywords: 100, promotionalText: 170, whatsNew: 4000 }
+  const labels = {
+    subtitle: 'Subtitle', description: 'Description', keywords: 'Keywords',
+    promotionalText: 'Promotional text', whatsNew: 'What’s New', notes: 'Reviewer notes'
+  }
+  const words = text => text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu) || []
+  const skip = new Set(('about across again all also and any are browse can create each easily every find for from get has have help helps how into keep lets log make new now one open out people save see take that the their them then they this through use users using what when where who with you your').split(' '))
+
+  function keywords(data, copy) {
+    const chosen = []
+    const seen = new Set(words(data.name || '').map(w => w.toLowerCase()))
+    if (data.name) seen.add(data.name.toLowerCase())
+    const add = term => {
+      term = line(term).toLowerCase()
+      if (size(term) < 3 || seen.has(term) || skip.has(term) || !/\p{L}/u.test(term)) return
+      if (bytes([...chosen, term].join(',')) > limits.keywords) return
+      chosen.push(term)
+      seen.add(term)
+      words(term).forEach(word => seen.add(word))
+    }
+    for (const seed of [data.searchTerms, data.keywords]) (seed || '').split(',').forEach(add)
+    words(copy).forEach(add)
+    return chosen.join(',')
+  }
+
+  function generate(raw) {
+    const data = kit.parse(raw)
+    const purpose = line(data.purpose)
+    const features = [...new Set((data.features || '').split(/\r?\n/)
+      .map(text => line(text).replace(/^[-•*]\s+/, '')).filter(Boolean))]
+    const warnings = []
+    if (!data.name) warnings.push('Add the public app name.')
+    if (!purpose) warnings.push('Describe who the app helps and what they can do.')
+    if (!features.length) warnings.push('Add specific features for a more useful description.')
+    // Use whole phrases. Cutting a sentence at a character limit can change its meaning.
+    const benefits = purpose.replace(/^.+?\bcan\s+/i, '').split(/\s+(?:and|or)\s+|[,.;]/i)
+    const short = [...features, ...benefits].map(s => s.trim().replace(/[.!?]+$/, ''))
+      .find(s => size(s) >= 3 && size(s) <= limits.subtitle)
+    let subtitle = short ? short.replace(/^\p{Ll}/u, c => c.toUpperCase()) : ''
+    if (size(subtitle) > limits.subtitle) subtitle = short
+    if (!subtitle) warnings.push('Supply a short feature of 30 characters or fewer for the subtitle.')
+    const parts = []
+    if (purpose) parts.push(sentence(purpose))
+    if (features.length) {
+      if (data.name) parts.push('What you can do with ' + data.name)
+      parts.push(features.map(s => '• ' + s).join('\n'))
+    }
+    const description = parts.join('\n\n')
+    const terms = keywords(data, [purpose, ...features].join(' '))
+    if (!terms) warnings.push('Add relevant search terms longer than two characters.')
+    const promo = features.length ? features : [purpose].filter(Boolean)
+    let promotionalText = ''
+    for (const feature of promo) {
+      const text = line(promotionalText + ' ' + sentence(feature))
+      if (size(text) <= limits.promotionalText) promotionalText = text
+    }
+    if (!promotionalText) warnings.push('Use a shorter feature to draft promotional text.')
+    const copy = { subtitle, description, keywords: terms, promotionalText }
+    if (data.stage === 'update' || (data.stage === 'retry' && data.whatsNew)) {
+      copy.whatsNew = data.whatsNew || ''
+      if (!copy.whatsNew) warnings.push('Describe this update for the What’s New field.')
+    }
+    for (const [key, value] of Object.entries(copy)) {
+      if (measure(key, value) > limits[key]) warnings.push('Shorten ' + labels[key] + ' to ' + limits[key] + '.')
+    }
+    copy.notes = kit.audit(data).notes
+    return { copy, warnings }
+  }
+
+  const measure = (key, value) => key === 'keywords' ? bytes(value) : size(value)
+  function format({ copy, warnings }) {
+    const lines = ['Listing draft · Check every claim, keyword and placeholder before use.', ...warnings]
+    for (const [key, value] of Object.entries(copy)) lines.push('', labels[key], value || '[Add details]')
+    return lines.join('\n')
+  }
+
+  return { generate, format, limits, labels, measure }
+})()
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Listing
+
+;
+'use strict'
+
+// Match common English review messages locally. Only the fixed advice below
+// can enter a report, even when the message contains private correspondence.
+const Decoder = (() => {
+  const guidelines = 'https://developer.apple.com/app-store/review/guidelines/'
+  const reply = 'https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/reply-to-app-review-messages/'
+  const deletion = 'https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion'
+  const plan = (reference, link, reason, title, path, steps, retest) => ({
+    title, reference, source: link.startsWith('#') ? guidelines + link : link, reason, path, steps, retest
+  })
+
+  const plans = {
+    access: plan('5.1.1(v)', '#privacy', 'access', 'Check what really needs a login', 'Account access or app change', [
+      'List the tasks available to a new user. If the app lacks significant account features, let people use it without registering. Check that public requests also work signed out.',
+      'Ask for sign-in at the first private action. If identity is essential from launch, explain which account data makes that necessary and provide reviewer access.'
+    ], 'Start signed out on a clean install. Describe the taps to complete a public task and cancel a sign-in prompt, or demonstrate why the task needs a specific account.'),
+
+    deletion: plan('5.1.1(v)', deletion, 'deletion', 'Make permanent account deletion discoverable', 'App or service change', [
+      'Check every signup route, including guest accounts created automatically. Let users start deletion in the app. If completion happens online, link straight to the deletion page.',
+      'Verify the service deletes the account and associated data subject to retention obligations. Sign-out and deactivation leave the account intact. Check Apple’s limited exception before relying on support.'
+    ], 'Use a disposable account and keep Apple’s demo account intact. Document the exact taps, confirmation, expected delay and loss of access once deletion completes.'),
+
+    account: plan('5.1.1(v)', '#privacy', 'other', 'Clarify the account issue', 'Investigate first', [
+      'Check whether Apple flags forced sign-in, required personal details or missing account deletion. The guideline number alone covers several situations.',
+      'Compare the first launch and account settings with the issue description. Ask Apple which action failed if the message gives no steps.'
+    ], 'Record the affected path with test data and identify the first step that blocks the user.'),
+
+    demo: plan('2.1', '#app-completeness', 'demo', 'Restore reviewer access', 'Reviewer access or service', [
+      'Check the active demo account, sample data and backend. Enter working credentials only in the dedicated App Review sign-in fields. Make every verification step accessible to Apple.',
+      'Give exact steps to reach restricted features. If legal or security constraints prevent a demo account, seek Apple’s approval for a fully functional demo mode.'
+    ], 'Use a fresh session on the selected build. Verify the review login reaches meaningful data and all features without help from your personal device.'),
+
+    bug: plan('2.1', '#app-completeness', 'demo', 'Reproduce the reported failure', 'Investigate app and service', [
+      'Match the reviewed build, device, OS and account state. Repeat Apple’s taps with release services. Check crash reports and service logs around the failure.',
+      'Isolate the failing step. Upload and select a replacement build if app code changes. For a service correction, test the selected build against the corrected service.'
+    ], 'Repeat the exact failing sequence on a clean install and after relaunch. Note the version, build, device, OS, taps and observed result.'),
+
+    products: plan('2.1(b)', '#app-completeness', 'demo', 'Make purchases available for review', 'Product setup or app change', [
+      'Check that the affected products are configured, submitted for review as needed and visible on the intended storefront.',
+      'Describe how to reach each purchase in review notes. Explain any configured products that are intentionally unavailable.'
+    ], 'In the sandbox, navigate to each affected offer, complete a test purchase and verify delivery. Include the route to the offer in your reply.'),
+
+    complete: plan('2.1', '#app-completeness', 'demo', 'Identify what blocked review', 'Investigate first', [
+      'Look for the failing step, device, missing information or inaccessible content in the full message. Check the submitted build, reviewer access, backend and public links.',
+      'Answer any direct questions in App Store Connect. Ask Apple for the failing steps if you cannot tell what stopped the review.'
+    ], 'From a clean install, demonstrate the affected task on the selected build. Report the actual result and attach any evidence Apple requested.'),
+
+    screenshots: plan('2.3.3', '#accurate-metadata', 'metadata', 'Replace misleading screenshots', 'Store metadata', [
+      'Recapture the current app on the affected device size with fictional data. Lead with a real task and show its result beyond the launch and login screens.',
+      'Check every affected language and device set in App Store Connect. If the only change is metadata, Apple allows resubmission of the same build.'
+    ], 'Compare each saved screenshot with that screen in the selected build. Name the corrected device sets and languages.'),
+
+    rating: plan('2.3.6', '#accurate-metadata', 'metadata', 'Recheck the age rating', 'Store metadata', [
+      'Map the content and capabilities Apple mentions to the questions under App Information. Include any content available after sign-in.',
+      'Correct the affected answers based on the current app. Review the resulting ratings before saving.'
+    ], 'Compare the saved answers to the screens where the flagged content can be reached. Explain any access controls.'),
+
+    listing: plan('2.3', '#accurate-metadata', 'metadata', 'Match the listing to the build', 'Store metadata or app change', [
+      'Find the exact claim or asset Apple mentions. Compare it with the selected build, including paid features and third-party branding.',
+      'Correct each affected localization. A metadata-only correction can reuse the build. If you change shipped functionality, test and select a new build.'
+    ], 'Open the saved product page fields for each affected language. Give Apple the path to verify each feature in question.'),
+
+    support: plan('1.5', '#developer-information', 'other', 'Fix the support destination', 'Store metadata or website', [
+      'Open the Support URL in each affected localization. Fix broken redirects and provide an accessible way to reach support.',
+      'Update the saved URL and check that the app also provides working contact information.'
+    ], 'Open the saved link signed out on a device. Verify the contact method works and describe where to find it.'),
+
+    policy: plan('5.1.1(i)', '#privacy', 'other', 'Correct privacy policy access and content', 'Policy, metadata or app change', [
+      'Open the public privacy policy from App Privacy and inside the app. Repair missing or inaccessible links.',
+      'Compare the policy with actual collection, use, third-party sharing, retention and deletion. Check the published privacy answers against the same data flows.'
+    ], 'Verify both links signed out. Point Apple to the policy sections and in-app route relevant to the concern.'),
+
+    permission: plan('5.1.1', '#privacy', 'other', 'Explain and limit permission requests', 'App binary or configuration', [
+      'Find the permission and feature Apple mentions. Remove unnecessary access. For required prompts, write a localized purpose string with a concrete example of how the data is used.',
+      'Prompt at the relevant action. Respect denial and keep unrelated features usable. Inspect the purpose string in the built app.'
+    ], 'Reset permissions on a test device. Trigger the prompt, verify the displayed copy and test both denial and approval.'),
+
+    privacy: plan('5.1.1', '#privacy', 'other', 'Trace the data Apple flagged', 'Investigate collection and disclosures', [
+      'Identify the data requested, where it goes and why the feature needs it. Check optionality, consent, retention and collection by embedded SDKs.',
+      'Remove unnecessary collection. Align the app’s behavior, privacy policy and App Privacy answers. Ask which field or action is at issue if it remains unclear.'
+    ], 'Follow the affected action with a new test account. Check what data leaves the device and what still works after declining optional access.'),
+
+    tracking: plan('5.1.2(i)', '#privacy', 'other', 'Verify tracking and permission timing', 'Privacy disclosures or app change', [
+      'Check third-party SDKs and compare actual behavior with App Privacy. If the app tracks users, request permission through App Tracking Transparency before tracking starts.',
+      'If the app does not track, correct any inaccurate disclosures and explain the data flows. Do not add a prompt just to match a mistaken label.'
+    ], 'Check outgoing requests before a decision, after denial and after approval on a test device. Describe the prompt path when applicable.'),
+
+    sharing: plan('5.1.2', '#privacy', 'other', 'Check consent before sharing data', 'Privacy disclosures or app change', [
+      'Identify recipients, including third-party AI services, and which personal data they receive. Compare this with disclosures in the app.',
+      'Explain the recipient and purpose before transfer. Obtain explicit permission before sharing personal data with third-party AI and honor refusal.'
+    ], 'Exercise the relevant action before consent and after refusal. Verify no unauthorized transfer occurs and show Apple the consent path.'),
+
+    payments: plan('3.1.1', '#in-app-purchase', 'other', 'Check how paid features unlock', 'Business model and purchase flow', [
+      'Separate digital unlocks from physical purchases. Map the checkout and external links by storefront. Review applicable exceptions and entitlements before choosing a fix.',
+      'Use In-App Purchase for digital unlocks where required. Explain any applicable exception and provide the reviewer’s path to the offer.'
+    ], 'On the affected storefront, verify the offer, purchase and resulting access using a test account. Check restoration for restorable purchases.'),
+
+    subscriptions: plan('3.1.2', '#subscriptions', 'other', 'Clarify the subscription offer', 'Purchase screen or listing', [
+      'Compare the offer, duration, price, renewal terms and ongoing value with the configured subscription. Check the privacy and terms links Apple mentions.',
+      'Correct the paywall or listing where the mismatch occurs. Tell Apple how to reach the subscription screen.'
+    ], 'Check the localized offer before purchase. Test subscription access and restoration in the sandbox.'),
+
+    login: plan('4.8', '#login-services', 'other', 'Evaluate equivalent sign-in options', 'Login design or explanation', [
+      'Check whether a third-party login establishes the primary account and whether a listed exception applies.',
+      'Where required, offer an equivalent option that limits collection to name and email, supports private email and avoids advertising tracking without consent. Consider Sign in with Apple.'
+    ], 'From a signed-out launch, create an account with the equivalent option and private email. Verify the same features are available or document the applicable exception.'),
+
+    functionality: plan('4.2', '#minimum-functionality', 'other', 'Demonstrate lasting utility', 'Product change or walkthrough', [
+      'Identify a repeatable task people can complete beyond reading static pages or opening a website. Check whether a reviewer can discover and finish it.',
+      'Show the existing workflow if Apple missed it. If the app lacks meaningful utility, improve the product before submitting a replacement build.'
+    ], 'Demonstrate the task from launch to a useful outcome, then show how someone benefits on a return visit.'),
+
+    spam: plan('4.3', '#spam', 'other', 'Investigate similarity to other apps', 'Product and distribution strategy', [
+      'Determine whether Apple cites duplicate submissions or a saturated category. Compare workflows and content with related apps.',
+      'Consider combining variants into one app. Show distinctive, substantive functionality and address any duplication before resubmitting.'
+    ], 'Prepare a side-by-side feature comparison and reproducible steps showing the distinct user benefit.'),
+
+    moderation: plan('1.2', '#user-generated-content', 'other', 'Check content moderation', 'App and moderation process', [
+      'Verify filtering, reporting and user blocking across every surface where people can contribute content.',
+      'Provide public contact information and a process for timely responses to reports. Document where Apple can find the controls.'
+    ], 'With two test accounts, exercise filtering, submit a report, verify it reaches moderation and confirm blocking works.'),
+
+    evidence: plan('App Review reply', reply, 'other', 'Prepare the requested demonstration', 'Reviewer evidence', [
+      'Identify the requested features, hardware and account state. Record the selected build with test data. Keep passwords and personal information out of view.',
+      'Review the recording, follow Apple’s delivery instructions and provide exact steps in your reply before resubmitting.'
+    ], 'Play back the full recording and check that the requested actions and outcomes are visible. Verify that the reviewer can access the evidence.'),
+
+    unknown: plan('App Review reply', reply, 'other', 'Clarify the unresolved request', 'Manual review', [
+      'Open the full review thread and compare the guideline, requested changes and affected build. This tool could not identify a specific fix for this issue.',
+      'Answer each question in App Store Connect. If the issue is unclear, ask Apple for the failing action or expected behavior before changing the app.'
+    ], 'Verify the reported behavior on the selected build and collect the evidence Apple requests. Describe only changes you confirmed.')
+  }
+
+  // Numbers alone can be ambiguous. For example, Apple uses 5.1.1(v) for
+  // both login walls and deletion. Prefer the reviewer's concrete complaint.
+  const numbers = new Map([
+    ['1.2', 'moderation'], ['1.5', 'support'],
+    ['2.1', 'complete'], ['2.1(a)', 'complete'], ['2.1(b)', 'products'],
+    ['2.3', 'listing'], ['2.3.3', 'screenshots'], ['2.3.6', 'rating'],
+    ['3.1.1', 'payments'], ['3.1.1(a)', 'payments'], ['3.1.2', 'subscriptions'],
+    ['4.2', 'functionality'], ['4.3', 'spam'], ['4.3(a)', 'spam'], ['4.3(b)', 'spam'], ['4.8', 'login'],
+    ['5.1.1', 'privacy'], ['5.1.1(i)', 'policy'], ['5.1.1(ii)', 'permission'],
+    ['5.1.1(iii)', 'privacy'], ['5.1.1(iv)', 'permission'], ['5.1.1(v)', 'account'],
+    ['5.1.2', 'sharing'], ['5.1.2(i)', 'sharing']
+  ])
+  const cues = {
+    deletion: /\b(?:account deletion|delet(?:e|ing) (?:an? |the |their |your |user |users?['’]s? )?accounts?|deletion of (?:an? |the |their |your )?accounts?)\b/,
+    access: /\b(?:mandatory|requir(?:es?|ing|ed)|must|forc(?:es?|ing|ed))\b.{0,40}\b(?:register|registration|account creation|creat(?:e|ing) an account|sign[ -]?(?:in|up)|log[ -]?in)\b|\b(?:log[ -]?in|sign[ -]?(?:in|up)|registration|account creation) (?:is )?(?:mandatory|required)\b|\b(?:without (?:a )?(?:log[ -]?in|sign[ -]?in|registration)|not account[ -]based|significant account[ -]based features|login wall)\b/,
+    account: /\baccount sign[ -]?in\b/,
+    demo: /\b(?:demo (?:account|login|credentials|user)|test account credentials|(?:invalid|expired|incorrect) (?:username|password|credentials)|(?:unable to|could not|couldn['’]t) (?:log[ -]?in|sign[ -]?in|access (?:all or part|all of the features)))\b/,
+    bug: /\b(?:crash(?:ed|es|ing)?|freez(?:e|es|ing)|froze|unresponsive|blank screen|infinite loading|failed to (?:launch|load)|one or more bugs|bug description|unexpected error|displayed an error)\b/,
+    products: /\b(?:unable to (?:locate|find|review)|could not (?:locate|find|review))\b.{0,50}\bin[ -]app purchases?\b/,
+    complete: /\bapp completeness\b/,
+    screenshots: /\bscreenshots?\b.{0,55}\b(?:do(?:es)? not|don['’]t|only|should|misleading|show|reflect|incorrect|inaccurate|display)\b|\b(?:replace|update|misleading|inaccurate|incorrect)\b.{0,32}\bscreenshots?\b/,
+    rating: /\bage rat(?:ing|ings|ed)\b/,
+    listing: /\b(?:accurate metadata|inaccurate metadata|misleading (?:metadata|description)|irrelevant keywords)\b/,
+    support: /\bsupport (?:url|link|page)\b/,
+    policy: /\bprivacy policy (?:url|link|page|is missing)|\b(?:missing|include|provide|access|find|locate)\b.{0,24}\bprivacy policy\b/,
+    permission: /\b(?:purpose strings?|usage descriptions?|ns\w+usagedescription|permission prompts?)\b/,
+    privacy: /\b(?:app privacy details|data collection and storage|unnecessary personal information)\b/,
+    tracking: /\b(?:app ?tracking ?transparency|att prompt|track(?:ing)? users|permission to track|tracking permission)\b/,
+    sharing: /\b(?:data use and sharing|third[ -]party (?:ai|artificial intelligence))\b/,
+    payments: /\b(?:must use|use of|without using) (?:apple['’]s )?in[ -]app purchase\b/,
+    subscriptions: /\bauto[ -]renewable subscriptions?\b/,
+    login: /\b(?:login services|equivalent login|equivalent (?:sign[ -]?in|log[ -]?in) option)\b/,
+    functionality: /\b(?:minimum functionality|repackaged website|limited functionality)\b/,
+    moderation: /\b(?:user[ -]generated content|block abusive users|report offensive content)\b/,
+    evidence: /\b(?:demo(?:nstration)? video|video demonstration|screen recording|video (?:that )?(?:demonstrat|show)(?:es|s|ing))\b/
+  }
+
+  const prefer = {
+    account: ['access', 'deletion'],
+    privacy: ['account', 'access', 'deletion', 'permission', 'policy', 'tracking', 'sharing'],
+    complete: ['demo', 'bug', 'products', 'support', 'evidence'],
+    listing: ['screenshots', 'rating'],
+    sharing: ['tracking']
+  }
+
+  // A more specific match can replace a broad one inside a single issue.
+  // A separate metadata complaint must survive a later screenshot complaint.
+  function topics(number, text) {
+    const found = new Set()
+    if (number) {
+      const topic = numbers.get(number) ||
+        (/^2\.3\.\d+$/.test(number) && 'listing') ||
+        (/^3\.1\.2\([abc]\)$/.test(number) && 'subscriptions')
+      found.add(topic || 'unknown')
+    }
+    const prose = text.replace(/\s+/g, ' ')
+    for (const [key, pattern] of Object.entries(cues)) {
+      if (pattern.test(prose)) found.add(key)
+    }
+    return [...found].filter(key => !prefer[key]?.some(other => found.has(other)))
+  }
+
+  function decode(text) {
+    if (typeof text !== 'string' || text.length > 50000) {
+      throw new Error('Use a review message of up to 50,000 characters.')
+    }
+    if (!text.trim()) return []
+    const message = text.normalize('NFKC').toLowerCase().replace(/\p{Dash_Punctuation}/gu, '-')
+    const matches = new Set()
+    // Avoid treating inline version or build numbers as guideline references.
+    const heading = /(?:\bguidelines?[ \t]*(?:[:#][ \t]*)?|^[ \t]*(?:[#*•-]+[ \t]*)?)([1-5]\.\d{1,2}(?:\.\d{1,2})?)(?!\.\d|\w)(?:[ \t]*(\([a-z]{1,4}\)))?/gm
+    let start = 0
+    let number = ''
+    for (const match of message.matchAll(heading)) {
+      for (const key of topics(number, message.slice(start, match.index))) matches.add(key)
+      start = match.index + match[0].length
+      number = match[1] + (match[2] || '')
+    }
+    for (const key of topics(number, message.slice(start))) matches.add(key)
+    if (!matches.size) matches.add('unknown')
+    return [...matches].map(key => {
+      const result = { ...plans[key], steps: [...plans[key].steps] }
+      if (key === 'bug' && /\bipad(?:os)?\b/.test(message)) {
+        result.steps.push('Recheck on iPad, including rotation and controls that may be hidden by the keyboard.')
+      }
+      if (key === 'demo' && /\b(?:two[ -]factor|2fa|otp|verification code|one[ -]time (?:passcode|password))\b/.test(message)) {
+        result.steps.push('Check whether a verification code goes to a developer’s phone or inbox. Provide an independent way to complete the demo sign-in without weakening authentication for real users.')
+      }
+      if (key === 'deletion' && /\b(?:contact support|customer (?:service|support)|send an email|support request)\b/.test(message)) {
+        result.steps.push('Check the last confirmation step. A button that just opens a support conversation usually needs to lead to a deletion request the user can complete directly.')
+      }
+      return result
+    })
+  }
+
+  return { decode }
+})()
+
+if (typeof module !== 'undefined' && module.exports) module.exports = Decoder
+
+;
+'use strict'
+
+// One App Store Connect display slot and language per batch. Apple's 12.9″
+// and 13″ iPad slots overlap, so match every image before choosing a slot.
+// https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
+const Screenshots = (() => {
+  const sizes = {
+    'iPhone · Dynamic Island, medium': ['1179×2556', '1206×2622'],
+    'iPhone · Dynamic Island, large': ['1260×2736', '1290×2796', '1320×2868'],
+    'iPhone · Face ID, large': ['1284×2778', '1242×2688'],
+    'iPhone · Face ID, medium': ['1170×2532', '1125×2436', '1080×2340'],
+    'iPhone · Home button, large': ['1242×2208'],
+    'iPhone · Home button, medium': ['750×1334'],
+    'iPhone · Home button, 4″': ['640×1136'],
+    'iPhone · Home button, 3.5″': ['640×960'],
+    'iPhone Duo · Outer': ['1398×2034'],
+    'iPhone Duo · Inner': ['2007×2853'],
+    'iPad · 13″': ['2064×2752', '2048×2732'],
+    'iPad · 12.9″': ['2048×2732'],
+    'iPad · 11″': ['1488×2266', '1512×2316', '1668×2420', '1668×2388', '1640×2360'],
+    'iPad · 10.5″': ['1668×2224'],
+    'iPad · 9.7″': ['1536×2048', '768×1024'],
+  }
+  const displays = Object.keys(sizes)
+  // Older screenshots without status bars have orientation-specific crops.
+  const cropped = {
+    'iPhone · Home button, 4″': ['640×1096', '1136×600'],
+    'iPhone · Home button, 3.5″': ['640×920', '960×600'],
+    'iPad · 9.7″': ['1536×2008', '2048×1496', '768×1004', '1024×748'],
+  }
+
+  function slots({ width, height }) {
+    const portrait = Math.min(width, height) + '×' + Math.max(width, height)
+    return displays.filter(d => sizes[d].includes(portrait) || cropped[d]?.includes(width + '×' + height))
+  }
+
+  // Read headers before decoding pixels. The browser must still decode the
+  // entire file, since a plausible header is not proof of a readable image.
+  function inspect(bytes, name) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    const invalid = { error: 'Choose a readable PNG or JPEG with its original extension.' }
+    if (bytes.length >= 33 && view.getUint32(0) === 0x89504e47 && view.getUint32(4) === 0x0d0a1a0a) {
+      if (!/\.png$/i.test(name) || view.getUint32(8) !== 13 || view.getUint32(12) !== 0x49484452) return invalid
+      const info = { format: 'PNG', width: view.getUint32(16), height: view.getUint32(20) }
+      let alpha = [4, 6].includes(bytes[25])
+      for (let i = 33; i + 12 <= bytes.length;) {
+        const end = i + 12 + view.getUint32(i)
+        if (end > bytes.length) return invalid
+        const type = view.getUint32(i + 4)
+        if (type === 0x74524e53) alpha = true // tRNS
+        if (type === 0x49444154) { // IDAT
+          if (alpha) info.error = 'Export a flattened image without an alpha channel or transparency.'
+          return info
+        }
+        i = end
+      }
+    }
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && /\.jpe?g$/i.test(name)) {
+      // Skip JPEG metadata and tables until the first start-of-frame marker.
+      for (let i = 2; i < bytes.length && bytes[i++] === 0xff;) {
+        while (bytes[i] === 0xff) i++
+        const marker = bytes[i++]
+        if (i + 2 > bytes.length || marker === 0xda || marker === 0xd9) break
+        const length = view.getUint16(i)
+        if (length < 2 || i + length > bytes.length) break
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker) && length >= 8) {
+          return { format: 'JPEG', width: view.getUint16(i + 5), height: view.getUint16(i + 3) }
+        }
+        i += length
+      }
+    }
+    return invalid
+  }
+
+  function audit(shots) {
+    const count = shots.length
+    if (count < 1 || count > 10) return { status: 'block', detail: 'Choose 1–10 screenshots per display size and language.' }
+    const groups = shots.map(slots)
+    const issues = shots.map((shot, i) => {
+      if (shot.error) return shot.error
+      if (!['PNG', 'JPEG'].includes(shot.format)) return 'Export a PNG or JPEG file.'
+      if (!groups[i].length) return 'Check for resized copies. Try an original capture such as 1179 × 2556 for iPhone or 2064 × 2752 for iPad.'
+      if (shot.role === 'splash') return 'Replace the login screen or title art with a feature in use.'
+      if (shot.role === 'outside') return 'Replace this with a screen from your own app.'
+      return ''
+    })
+    const common = displays.filter(d => groups.every(group => group.includes(d)))
+    const bad = issues.findIndex(Boolean)
+    if (bad >= 0) return { status: 'block', detail: 'Image ' + (bad + 1) + ' · ' + issues[bad], issues }
+    if (!common.length) return { status: 'block', detail: 'These images fit different displays. Check each display size separately.', issues }
+    const pending = shots.filter(s => !['main', 'support'].includes(s.role) || !s.accurate || !s.safe).length
+    const lead = shots.findIndex(s => s.role === 'main')
+    const advice = []
+    if (lead > 0) advice.push('Consider moving image ' + (lead + 1) + ' to the front to lead with a main feature.')
+    const repeat = shots.findIndex((s, i) => s.preview && shots.findIndex(other => other.preview === s.preview) < i)
+    if (repeat >= 0) advice.push('Image ' + (repeat + 1) + ' repeats an earlier thumbnail. Check that it adds something new.')
+    const message = pending ? 'Review the content of ' + pending + (pending === 1 ? ' image.' : ' images.')
+      : 'Batch checked. Confirm every required display and language in App Store Connect.'
+    return { status: pending ? 'verify' : 'pass', detail: common.join(' or ') + ' · ' + message, advice, issues }
+  }
+
+  return { slots, inspect, audit }
+})()
+
+if (typeof module !== 'undefined') module.exports = Screenshots
+
+;
+ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build":"12","purpose":"Birdwatchers can browse a field guide and keep a personal journal of sightings.","features":"Browse the field guide\nFind birds by name and listen to their calls\nSave sightings to a private journal\nSync your journal across devices","searchTerms":"wildlife,habitat,birdwatching","access":"mixed","guestPath":"Tap Browse as guest, open Field Guide and search for Robin. Tap the bird to see its habitat and calls.","accountReason":"Only a signed-in observer can save private sightings and sync them across devices.","reviewer":"credentials","signup":"yes","deletion":"app","deletePath":"Open Profile → Account → Delete account and confirm the permanent deletion.","privacyUrl":"https://example.org/privacy","policyVisible":"yes","disclosures":"yes","permissions":"yes","supportUrl":"https://example.org/support","keywords":"birding,birds,field guide,nature","description":"yes","screenshots":"yes","ageRating":"yes","contact":"yes","testedBuild":"12","smoke":"yes","guestTest":"yes","demoTest":"yes","deleteTest":"yes","steps":"Sign in and open Field Guide. Choose Robin, tap Log sighting and save. The sighting appears in Journal.","reason":"access","fix":"binary","priorBuild":"11","change":"The field guide now opens without registration. Sign-in is prompted when saving a private sighting.","retest":"From a signed-out launch, tap Browse as guest. Open Robin, tap Log sighting, then Not now. The bird details remain available.","resolved":"yes","selectedBuild":"11"};
+;
+'use strict'
+
+const ScreenshotsPanel = (() => {
+  function element(tag, text, classes) {
+    const node = document.createElement(tag)
+    if (text) node.textContent = text
+    if (classes) node.className = classes
+    return node
+  }
+
+  function button(text, classes, action) {
+    const b = element('button', text, classes)
+    b.type = 'button'
+    b.addEventListener('click', action)
+    return b
+  }
+
+  function reference(label, url) {
+    const a = element('a', label)
+    a.href = 'https://developer.apple.com/' + url
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    return a
+  }
+
+  // Decode one file at a time, retaining only a reduced preview in the tab.
+  async function read(file) {
+    if (file.size > 32 * 1024 * 1024) return { error: 'This local checker handles files up to 32 MiB each.' }
+    const info = Screenshots.inspect(new Uint8Array(await file.arrayBuffer()), file.name)
+    if (!info.format || !info.width || !info.height || info.width > 3072 || info.height > 3072) return info
+    if (typeof createImageBitmap !== 'function') return { ...info, error: 'Use a current browser that can decode local images.' }
+    const image = await createImageBitmap(file)
+    try {
+      const scale = Math.min(1, 960 / Math.max(image.width, image.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(image.width * scale)
+      canvas.height = Math.round(image.height * scale)
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+      return { ...info, width: image.width, height: image.height, preview: canvas.toDataURL('image/jpeg', 0.9) }
+    } finally {
+      image.close()
+    }
+  }
+
+  function mount(root, onChange) {
+    let shots = [], generation = 0
+    const picker = element('input')
+    picker.type = 'file'
+    picker.accept = '.jpg,.jpeg,.png'
+    picker.multiple = picker.hidden = true
+    const row = element('div', '', 'shots-bar')
+    const add = button('Choose screenshots', 'primary', () => picker.click())
+    const clear = button('Clear batch', 'quiet', () => { reset(); add.focus() })
+    const status = element('p', '', 'shots-summary')
+    status.setAttribute('role', 'status')
+    const tips = element('p')
+    const list = element('ol', '', 'shots-list')
+    list.setAttribute('aria-label', 'Upload order')
+    const links = element('div', '', 'shots-bar')
+    links.append(
+      reference('Apple’s pixel sizes', 'help/app-store-connect/reference/app-information/screenshot-specifications/'),
+      reference('Content rules', 'app-store/review/guidelines/#accurate-metadata'),
+      reference('Order tips', 'app-store/product-page/#screenshots')
+    )
+    row.append(picker, add, clear)
+    root.replaceChildren(
+      element('p', 'Choose 1–10 PNG or JPEG files for one display size and language. Files stay in this tab. We check the files, and you review the content.'),
+      row, status, tips, list,
+      element('p', 'Without an app preview, the first one to three images may appear in search. Show your main feature early, then a different benefit in each image. Match this order in App Store Connect.'),
+      links
+    )
+
+    function show(result) {
+      status.hidden = !result
+      status.textContent = result?.detail || ''
+      status.dataset.status = result?.status || ''
+      tips.textContent = result?.advice?.join(' ') || ''
+      tips.hidden = !tips.textContent
+      onChange(result ? { status: result.status, detail: result.detail } : null)
+    }
+
+    function reset() {
+      generation++
+      shots = []
+      picker.value = ''
+      add.disabled = list.inert = false
+      draw()
+    }
+
+    function refresh() {
+      const result = shots.length ? Screenshots.audit(shots) : null
+      show(result)
+      list.querySelectorAll('.shots-issue').forEach((node, i) => {
+        node.textContent = result.issues[i]
+        node.hidden = !node.textContent
+      })
+    }
+
+    function questions(shot, i) {
+      const group = element('div', '', 'shots-review')
+      const screen = element('label', 'What’s shown?')
+      const select = element('select')
+      select.setAttribute('aria-label', 'Screen in image ' + (i + 1))
+      for (const [key, label] of Object.entries({
+        '': 'Choose a screen type', main: 'Main feature', support: 'Supporting feature',
+        splash: 'Only login or title art', outside: 'Outside my app',
+      })) select.add(new Option(label, key))
+      select.value = shot.role || ''
+      select.addEventListener('change', () => { shot.role = select.value; refresh() })
+      screen.append(select)
+      group.append(screen)
+      for (const [key, text] of [
+        ['accurate', 'Matches this build and identifies paid features'],
+        ['safe', 'Fictional data only, with permission to use the artwork'],
+      ]) {
+        const label = element('label', '', 'shots-check')
+        const check = element('input')
+        check.type = 'checkbox'
+        check.checked = Boolean(shot[key])
+        check.addEventListener('change', () => { shot[key] = check.checked; refresh() })
+        label.append(check, text)
+        group.append(label)
+      }
+      return group
+    }
+
+    function card(shot, i) {
+      const item = element('li')
+      item.tabIndex = -1
+      const label = 'Image ' + (i + 1)
+      item.setAttribute('aria-label', label)
+      const info = element('div', '', 'shots-meta')
+      const name = element('bdi', shot.name)
+      info.append(element('span', label, 'eyebrow'), name)
+      if (shot.format) {
+        info.append(element('p', shot.format + ' · ' + shot.width + ' × ' + shot.height))
+        const slots = Screenshots.slots(shot)
+        if (slots.length) info.append(element('p', slots.join(' or ')))
+      }
+      info.append(element('p', '', 'shots-issue'))
+      item.append(info)
+      if (shot.preview) {
+        const image = element('img')
+        image.src = shot.preview
+        image.alt = 'Preview of ' + shot.name
+        const zoom = button('', 'shots-preview', () => {
+          const expanded = item.classList.toggle('shots-large')
+          zoom.setAttribute('aria-expanded', String(expanded))
+        })
+        zoom.setAttribute('aria-label', 'Toggle larger preview of ' + label.toLowerCase())
+        zoom.setAttribute('aria-expanded', 'false')
+        zoom.append(image)
+        item.append(zoom)
+      }
+      if (!shot.error && Screenshots.slots(shot).length) item.append(questions(shot, i))
+      function relocate(to) {
+        shots.splice(i, 1)
+        if (to !== null) shots.splice(to, 0, shot)
+        draw()
+        const next = to ?? Math.min(i, shots.length - 1)
+        const target = list.children[next] || add
+        target.focus()
+      }
+      const controls = element('div', '', 'shots-bar')
+      const earlier = button('Earlier', 'outlined', () => relocate(i - 1))
+      const later = button('Later', 'outlined', () => relocate(i + 1))
+      earlier.disabled = !i
+      later.disabled = i === shots.length - 1
+      controls.append(earlier, later, button('Remove', 'quiet', () => relocate(null)))
+      item.append(controls)
+      return item
+    }
+
+    function draw() {
+      clear.hidden = !shots.length
+      add.textContent = shots.length ? 'Add files (' + shots.length + '/10)' : 'Choose screenshots'
+      list.replaceChildren(...shots.map(card))
+      refresh()
+    }
+
+    picker.addEventListener('change', async () => {
+      const files = Array.from(picker.files)
+      picker.value = ''
+      if (!files.length) return
+      clear.hidden = false
+      if (shots.length + files.length > 10) {
+        show({ status: 'block', detail: 'No files added. Choose at most 10 images including any already here.' })
+        return
+      }
+      const current = ++generation
+      add.disabled = list.inert = true
+      show({ status: 'verify', detail: 'Checking images on this device…' })
+      const next = []
+      for (const file of files) {
+        try { next.push({ name: file.name, ...await read(file) }) }
+        catch { next.push({ name: file.name, error: 'Could not decode this image. Try a fresh export.' }) }
+        if (current !== generation) return
+      }
+      shots.push(...next)
+      add.disabled = list.inert = false
+      draw()
+    })
+    status.hidden = tips.hidden = clear.hidden = true
+    return { reset }
+  }
+
+  return { mount }
+})()
+
+;
+'use strict'
+
+function mountTools({ $, ui, icon, notify, current, makeField, drawForm, drawProblems,
+  update, download, focusAt, goTo, showDrafts }) {
+  const tabs = [...$('tools').querySelectorAll('button')]
+  const fields = new Map([...ReviewKit.sections({}, true).flatMap(s => s.fields), ...ReviewKit.extras].map(f => [f.id, f]))
+  let snapshot, batch, draft, importId = 0
+  const images = ScreenshotsPanel.mount($('screenshots-tool'), result => { batch = result })
+  const button = (text, action, style = 'outlined') => {
+    const b = ui('button', text, style)
+    b.type = 'button'
+    b.addEventListener('click', action)
+    return b
+  }
+  const source = (text, url) => {
+    const a = ui('a', text, 'reference')
+    a.href = url
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.append(icon('arrow'))
+    return a
+  }
+
+  function open(id) {
+    for (const tab of tabs) {
+      const name = tab.getAttribute('aria-controls')
+      $(name).hidden = name !== id
+      tab.setAttribute('aria-pressed', String(name === id))
+    }
+    if (id === 'guide') guide()
+    if (id === 'checklist') drawForm()
+    if (id === 'listing') listing()
+    if (id === 'connect') connect()
+    if (id === 'decoder' && !$('remedies').childElementCount) renderIssues([])
+    if ($('tools').getBoundingClientRect().top < 0) $('tools').scrollIntoView()
+  }
+  tabs.forEach(tab => tab.addEventListener('click', () => open(tab.getAttribute('aria-controls'))))
+
+  function edit(field) {
+    const index = current().sections.findIndex(s => s.fields.some(f => f.id === field))
+    if (index < 0) return open('guide')
+    open('checklist')
+    goTo(index, field)
+  }
+  function context() {
+    const { data } = current()
+    // Do not display free text from the profile outside its editing context.
+    const label = $('sample-badge').hidden ? 'Your submission' : 'Fieldnote · Example data'
+    $('profile-label').textContent = label + (data.stage === 'retry' ? ' / Resubmission' : '')
+  }
+  function updatePlan() {
+    const { report, data, sections } = current()
+    const passed = report.checks.filter(c => c.status === 'pass').length
+    $('guide-count').textContent = passed + ' / ' + report.checks.length + ' passed'
+    $('guide-progress').max = report.checks.length
+    $('guide-progress').value = passed
+    const shown = $('guide-body').querySelector('[name]')
+    const pending = shown && report.checks.find(c => c.field === shown.name)?.status !== 'pass'
+    if ($('next-label')) $('next-label').textContent = pending && shown.value ? 'Revisit later' : 'Next step'
+    $('review-state').value = data.reviewState || ''
+    $('plan-sections').replaceChildren(...sections.map((s, index) => {
+      const group = report.checks.filter(c => c.section === s.id)
+      const count = group.filter(c => c.status === 'pass').length
+      const target = group.find(c => c.status === 'block') || group.find(c => c.status === 'verify') || group[0]
+      const b = button('', () => guide(target.field), 'plan-row')
+      const marker = ui('span', '', 'plan-index')
+      if (count === group.length) marker.append(icon('check'))
+      else marker.textContent = String(index + 1)
+      b.dataset.status = target.status
+      b.append(marker, s.title, ui('span', count + ' / ' + group.length, 'plan-count'))
+      return b
+    }))
+    drawProblems('guide-')
+  }
+
+  function guide(chosen) {
+    const { report, data, sections } = current()
+    const next = Guide.plan(data, { report, snapshot, batch })
+    const active = report.checks.find(c => c.field === (chosen || next.field))
+    const body = $('guide-body'), actions = $('guide-actions')
+    body.replaceChildren()
+    actions.replaceChildren()
+    if (active) {
+      const section = sections.find(s => s.id === active.section)
+      const item = fields.get(active.field)
+      $('guide-step').textContent = section.title
+      const field = makeField(item, 'guide-', updatePlan)
+      field.classList.remove('half')
+      body.append(field)
+      if (Guide.locations[item.id]) body.append(ui('p', Guide.locations[item.id], 'location'))
+      if (['keywords', 'description', 'screenshots', 'reason', 'selectedBuild'].includes(active.field)) {
+        const [label, view] = ({
+          screenshots: ['Check image files', 'screens'],
+          reason: ['Decode Apple’s message', 'decoder'],
+          selectedBuild: ['Check Apple’s record', 'connect']
+        })[active.field] || ['Draft my store listing', 'listing']
+        body.append(button(label, () => open(view)))
+      }
+      body.append(source(active.reference, active.source))
+      const advance = button('', () => {
+        const checks = current().report.checks
+        const index = checks.findIndex(c => c.field === active.field)
+        const other = [...checks.slice(index + 1), ...checks.slice(0, index)].find(c => c.status !== 'pass')
+        if (checks[index]?.status === 'pass' && current().data.reviewState === 'READY_FOR_REVIEW' && other) guide(other.field)
+        else if (checks[index]?.status === 'pass') guide()
+        else if (other) guide(other.field)
+        else edit(active.field)
+      }, 'primary')
+      const caption = ui('span', 'Next step')
+      caption.id = 'next-label'
+      advance.append(caption, icon('next'))
+      actions.append(button('View checklist', () => edit(active.field), 'quiet'), advance)
+    } else {
+      $('guide-step').textContent = ReviewKit.states[next.state] || 'Next step'
+      body.append(ui('h2', next.title), ui('p', next.detail), source('Apple guidance', next.source))
+      const [label, target] = ({
+        decoder: ['Decode feedback', 'decoder'], connect: ['Review report', 'connect'],
+        checklist: ['Review open checks', 'checklist'],
+        screenshots: ['Check images', 'screens'], drafts: ['Read drafts', 'checklist'],
+        status: ['Update status', 'guide']
+      })[next.action]
+      if (next.action !== 'checklist') actions.append(button('View checklist', () => open('checklist'), 'quiet'))
+      actions.append(button(label, () => {
+        if (target === 'guide') return $('review-state').focus()
+        open(target)
+        if (next.action === 'drafts') showDrafts()
+      }, 'primary'))
+    }
+    updatePlan()
+    if (chosen || (document.activeElement === document.body && window.scrollY > 200)) focusAt(body, $('guide'))
+  }
+
+  $('review-state').add(new Option('Preparing · status unknown', ''))
+  for (const [key, title] of Object.entries(ReviewKit.states)) $('review-state').add(new Option(title, key))
+  $('review-state').addEventListener('change', e => {
+    update({ reviewState: e.target.value })
+    guide()
+    focusAt($('guide-body'), $('guide'))
+  })
+  $('review-shots').onclick = () => edit('screenshots')
+
+  function renderIssues(issues) {
+    const out = $('remedies')
+    out.replaceChildren(ui('h2', issues.length ? 'Suggested fixes' : 'Your recovery plan'),
+      ui('p', issues.length ? 'Check each match against Apple’s message. Choose a primary issue and cover all others in your response.' :
+        'See likely issues, where to make corrections and what to test again. You decide which issue to carry into the checklist.'))
+    for (const issue of issues) {
+      const card = ui('article')
+      const list = ui('ol')
+      list.append(...issue.steps.map(s => ui('li', s)))
+      card.append(ui('h3', issue.title), ui('p', issue.path), list, ui('strong', 'Retest'), ui('p', issue.retest),
+        source(issue.reference, issue.source), button('Use as primary issue', () => {
+          const { data } = current()
+          const changes = { stage: 'retry', reason: issue.reason }
+          if (data.stage !== 'retry' || data.reason !== issue.reason) {
+            // Old fixes are not evidence for a different rejection.
+            Object.assign(changes, { fix: '', change: '', retest: '', resolved: '', otherIssue: '' })
+          }
+          if (issue.reason === 'other') changes.otherIssue = issue.reference + ' · ' + issue.title
+          update(changes)
+          edit('reason')
+          notify('Primary issue selected. Describe the actual correction and retest every issue before replying.')
+        }))
+      out.append(card)
+    }
+  }
+  const decode = () => {
+    try {
+      const issues = Decoder.decode($('feedback').value)
+      renderIssues(issues)
+      if (!issues.length) return notify('Add a redacted message first.')
+      focusAt($('remedies'))
+    } catch (error) { notify(error.message) }
+  }
+  $('decode').onclick = decode
+  $('try-feedback').onclick = () => {
+    $('try-feedback').hidden = true
+    $('feedback').value = 'Guideline 2.1 — We were unable to sign in with the demo account. The password was incorrect.\n\nGuideline 5.1.1(v) — The app supports account creation but does not offer an option to delete the account.'
+    decode()
+  }
+  $('clear-feedback').onclick = () => {
+    $('feedback').value = ''
+    $('try-feedback').hidden = false
+    renderIssues([])
+    $('feedback').focus()
+  }
+  $('feedback').oninput = () => {
+    $('try-feedback').hidden = Boolean($('feedback').value)
+    renderIssues([])
+  }
+
+  function listing() {
+    const ids = ['name', 'stage', 'purpose', 'features', 'searchTerms']
+    if (current().data.stage !== 'first') ids.push('whatsNew')
+    $('listing-fields').replaceChildren(...ids.map(id => makeField(fields.get(id), 'listing-', () => {
+      if (id === 'stage') {
+        listing()
+        $('listing-answer-stage').focus({ preventScroll: true })
+      } else renderCopy()
+    })))
+    renderCopy()
+  }
+
+  function renderCopy() {
+    const output = $('listing-output')
+    output.replaceChildren()
+    drawProblems('listing-')
+    draft = null
+    $('save-listing').disabled = $('apply-keywords').disabled = true
+    const { data } = current()
+    try {
+      if (!data.purpose && !data.features) return output.append(ui('p', 'Add a purpose or a feature to start your draft.'))
+      draft = Listing.generate(data)
+    } catch (e) { return output.append(ui('p', e.message, 'warning')) }
+    for (const note of draft.warnings) output.append(ui('p', note, 'warning'))
+    for (const [key, text] of Object.entries(draft.copy)) {
+      const group = ui('article')
+      const bar = ui('div', '', 'progress-copy')
+      const label = Listing.labels[key]
+      const copy = ui('pre', text || 'Add details to draft this field.')
+      bar.append(ui('h3', label))
+      if (Listing.limits[key]) {
+        const count = Listing.measure(key, text)
+        const countText = count + ' / ' + Listing.limits[key] + (key === 'keywords' ? ' bytes' : '')
+        bar.append(ui('span', countText, count > Listing.limits[key] ? 'warning' : 'counter'))
+      }
+      if (text) {
+        const b = button('Copy', async () => {
+          try {
+            await navigator.clipboard.writeText(text)
+            notify(label + ' copied.')
+          } catch {
+            window.getSelection().selectAllChildren(copy)
+            notify('Text selected. Use Copy on your device.')
+          }
+        }, 'quiet')
+        b.setAttribute('aria-label', 'Copy ' + label)
+        bar.append(b)
+      }
+      group.append(bar, copy)
+      output.append(group)
+    }
+    $('save-listing').disabled = false
+    $('apply-keywords').disabled = !draft.copy.keywords
+  }
+  $('save-listing').onclick = () => download(Listing.format(draft), 'store-listing.txt', 'text/plain;charset=utf-8')
+  $('apply-keywords').onclick = () => {
+    update({ keywords: draft.copy.keywords })
+    edit('keywords')
+    notify('Review the terms in your checklist. No changes sent to Apple.')
+  }
+
+  function connect() {
+    const out = $('connect-output')
+    $('clear-report').hidden = !snapshot
+    if (!snapshot) {
+      out.replaceChildren(ui('h2', 'No report loaded'), ui('p', 'See build selection, contact details, copyright and listing gaps here. You can also work entirely offline with the checklist.'),
+        button('Open checklist', () => open('checklist')))
+      return
+    }
+    const { version, build, locale, state, checks } = snapshot
+    const key = Guide.statusKey(state)
+    const status = ReviewKit.states[key] || state || 'Status unknown'
+    const conflict = Guide.mismatch(current().data, snapshot)
+    out.replaceChildren(ui('span', locale + ' · ' + status, 'eyebrow'), ui('h2', 'iOS ' + version + ' · Build ' + (build || 'unknown')),
+      ui('p', conflict || 'Confirm this is the right app and version. Imported checks never replace your answers.', conflict ? 'warning' : ''))
+    if (key && !conflict) out.append(button('Record this status', () => {
+      update({ reviewState: key })
+      open('guide')
+    }))
+    for (const check of checks) {
+      const article = ui('article')
+      article.dataset.status = check.status
+      article.append(ui('span', ({ pass: 'Passed', block: 'Blocker', verify: 'To verify' })[check.status], 'eyebrow'),
+        ui('h3', check.title), ui('p', check.detail))
+      if (check.status !== 'pass' && !conflict && current().report.checks.some(c => c.field === check.field)) {
+        article.append(button('Open question', () => edit(check.field), 'quiet'))
+      }
+      out.append(article)
+    }
+  }
+  $('report-file').onchange = async e => {
+    const [file] = e.target.files
+    e.target.value = ''
+    if (!file) return
+    if (file.size > 128 * 1024 || !/\.json$/i.test(file.name)) return notify('Select a JSON report up to 128 KiB.')
+    const id = ++importId
+    try {
+      const text = await file.text()
+      if (id !== importId) return
+      snapshot = Guide.parseSnapshot(JSON.parse(text))
+      connect()
+      focusAt($('connect-output'))
+    } catch {
+      if (id === importId) notify('Could not read this report. Choose the JSON file from the connect command. No changes made.')
+    }
+  }
+  $('clear-report').onclick = () => { importId++; snapshot = null; connect() }
+  function reset() {
+    importId++
+    snapshot = draft = null
+    images.reset()
+    $('feedback').value = ''
+    $('try-feedback').hidden = false
+    for (const id of ['fields', 'listing-fields', 'listing-output', 'remedies', 'connect-output']) $(id).replaceChildren()
+  }
+  return { open, reset, context, hasFiles: () => Boolean(batch || snapshot || $('feedback').value) }
+}
+
 ;
 ;(() => {
   'use strict';
@@ -770,12 +2096,12 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
     });
   }
 
-  function makeField(field) {
+  function makeField(field, prefix = '', onEdit) {
     const item = ui('div', '', 'field');
     if (['version', 'build'].includes(field.id)) item.classList.add('half');
     const label = ui('label', field.label);
     const control = ui(field.type === 'text' ? 'input' : field.type);
-    control.id = label.htmlFor = 'answer-' + field.id;
+    control.id = label.htmlFor = prefix + 'answer-' + field.id;
     control.name = field.id;
     control.autocomplete = 'off';
     if (field.type === 'select') {
@@ -789,22 +2115,20 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
     item.append(label, control);
     if (field.help) {
       const hint = ui('p', field.help);
-      hint.id = 'help-' + field.id;
+      hint.id = prefix + 'help-' + field.id;
       item.append(hint);
     }
     const problem = ui('p', '', 'problem');
-    problem.id = 'problem-' + field.id;
+    problem.id = prefix + 'problem-' + field.id;
     problem.hidden = true;
     item.append(problem);
-    control.setAttribute('aria-describedby', [field.help && 'help-' + field.id, problem.id].filter(Boolean).join(' '));
+    control.setAttribute('aria-describedby', [field.help && prefix + 'help-' + field.id, problem.id].filter(Boolean).join(' '));
     control.addEventListener(field.type === 'select' ? 'change' : 'input', () => {
-      dirty = true;
-      if (control.value) data[field.id] = control.value;
-      else delete data[field.id];
       // Conditional questions may change. Keep the active input and caret
       // untouched for ordinary keystrokes.
       const oldFields = sections[step].fields.map(f => f.id).join(',');
-      refresh();
+      update({ [field.id]: control.value });
+      if (onEdit) return onEdit();
       if (oldFields !== sections[step].fields.map(f => f.id).join(',')) {
         drawForm();
         ($(control.id) || $('form-title')).focus({ preventScroll: true });
@@ -815,12 +2139,12 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
 
   // Keep problems visible beside the answer, including on small screens
   // where the live checks are below the form.
-  function drawProblems() {
+  function drawProblems(prefix = '') {
     for (const check of report.checks) {
-      const control = $('answer-' + check.field);
+      const control = $(prefix + 'answer-' + check.field);
       if (!control) continue;
-      const problem = $('problem-' + check.field);
-      const hint = $('help-' + check.field);
+      const problem = $(prefix + 'problem-' + check.field);
+      const hint = $(prefix + 'help-' + check.field);
       const blocked = check.status === 'block';
       control.setAttribute('aria-invalid', String(blocked));
       if (hint) hint.hidden = blocked && hint.textContent === check.detail;
@@ -834,7 +2158,7 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
     $('step-number').textContent = 'Step ' + (step + 1) + ' of ' + sections.length;
     $('form-title').textContent = section.title;
     $('description').textContent = section.description;
-    $('fields').replaceChildren(...section.fields.map(makeField));
+    $('fields').replaceChildren(...section.fields.map(f => makeField(f)));
     drawProblems();
     $('prev').hidden = step === 0;
     $('next-step').querySelector('span').textContent = step === sections.length - 1 ? 'View drafts' : 'Continue';
@@ -916,6 +2240,21 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
     $('copy-draft').disabled = $('save-draft').disabled = !text;
   }
 
+  function update(changes) {
+    dirty = true;
+    if (['version', 'build'].some(id => data[id] && Object.hasOwn(changes, id) && changes[id] !== data[id])) {
+      // A prior approval or successful run cannot be carried to a new binary.
+      const previous = ['reviewState', 'testedBuild', 'smoke', 'guestTest', 'demoTest', 'deleteTest', 'resolved'];
+      if (previous.some(id => data[id])) notify('Candidate changed. Reconfirm the review status and device tests for this build.');
+      for (const id of previous) delete data[id];
+    }
+    for (const [field, value] of Object.entries(changes)) {
+      if (value) data[field] = value;
+      else delete data[field];
+    }
+    refresh();
+  }
+
   function refresh() {
     sections = ReviewKit.sections(data);
     report = ReviewKit.audit(data);
@@ -923,6 +2262,7 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
     drawProblems();
     drawChecks();
     drawDocument();
+    tools.context();
   }
 
   // No persistence. Replacement requires consent after any unsaved edit.
@@ -936,13 +2276,14 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
       $('sample-badge').hidden = !example;
       $('example').querySelector('span').textContent = example ? 'Reset example' : 'Try an example';
       $('draft-kind').value = 'notes';
+      tools.reset();
       refresh();
-      drawForm();
+      tools.open('guide');
       showView(false);
-      focusAt($('form-title'), document.querySelector('main'));
+      focusAt($('guide-body'), document.querySelector('main'));
       notify(example ? 'Example loaded. Choose New for a blank review.' : Object.keys(data).length ? 'Answers imported.' : 'New review started.');
     };
-    if (!dirty) return apply();
+    if (!dirty && !tools.hasFiles()) return apply();
     dialog.returnValue = '';
     dialog.addEventListener('close', () => {
       if (dialog.returnValue === 'replace') apply();
@@ -983,12 +2324,12 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
   });
   $('export').addEventListener('click', () => {
     try {
-      const visible = sections.flatMap(section => section.fields.map(f => f.id));
+      const visible = [...sections.flatMap(section => section.fields.map(f => f.id)), ...ReviewKit.extras.map(f => f.id)];
       const answers = Object.fromEntries(visible.filter(id => data[id]).map(id => [id, data[id]]));
       const text = JSON.stringify(ReviewKit.parse(answers), null, 2) + '\n';
       download(text, 'review-answers.json', 'application/json');
       dirty = false;
-      notify('Save the JSON file to resume later. It includes the applicable questions only.');
+      notify('Save the JSON to resume. Feedback, screenshots and imported Apple reports are excluded.');
     } catch (error) {
       notify(error.message);
     }
@@ -1028,8 +2369,17 @@ ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build
     }
   });
 
+  const tools = mountTools({
+    $, ui, icon, notify, makeField, drawForm, drawProblems, download, update, goTo, focusAt,
+    current: () => ({ data, sections, report }),
+    showDrafts() {
+      $('draft-kind').value = report.reply ? 'reply' : 'notes';
+      drawDocument();
+      showView(true, true);
+    }
+  });
   refresh();
-  drawForm();
+  tools.open('guide');
 })();
 </script>
 </body>
