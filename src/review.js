@@ -197,7 +197,35 @@ const ReviewKit = (() => {
     }
   ]
 
-  const fields = new Map(groups.flatMap(group => group.fields).map(item => [item.id, item]))
+  // Optional working material belongs to a profile but is never counted as
+  // evidence for the checklist. Keep the original flat JSON format.
+  const states = {
+    PREPARE_FOR_SUBMISSION: 'Prepare for Submission',
+    READY_FOR_REVIEW: 'Ready for Review',
+    WAITING_FOR_REVIEW: 'Waiting for Review',
+    IN_REVIEW: 'In Review',
+    ACCEPTED: 'Accepted',
+    INVALID_BINARY: 'Invalid Binary',
+    WAITING_FOR_EXPORT_COMPLIANCE: 'Waiting for Export Compliance',
+    DEVELOPER_REJECTED: 'Developer Rejected',
+    REPLACED_WITH_NEW_VERSION: 'Replaced with New Version',
+    REJECTED: 'Rejected',
+    METADATA_REJECTED: 'Metadata Rejected',
+    UNRESOLVED_ISSUES: 'Unresolved Issues',
+    PENDING_DEVELOPER_RELEASE: 'Pending Developer Release',
+    PENDING_APPLE_RELEASE: 'Pending Apple Release',
+    PROCESSING_FOR_DISTRIBUTION: 'Processing for Distribution',
+    READY_FOR_DISTRIBUTION: 'Ready for Distribution'
+  }
+  const extras = [
+    question('features', 'What can people do?', 'listing', 'One real feature per line. Start with an action, such as “Log a sighting”.', {
+      type: 'textarea', placeholder: 'Find birds by name\nListen to their calls\nSave sightings to a private journal'
+    }),
+    question('searchTerms', 'Extra search terms', 'listing', 'Optional. Separate phrases with commas and leave out other brands.', { placeholder: 'wildlife,birding,nature' }),
+    question('whatsNew', 'What changed for customers?', 'listing', 'For updates only. Describe changes people can use in this version.', { type: 'textarea' }),
+    select('reviewState', 'Last status you confirmed', 'submit', 'Use the status of this version in App Store Connect.', states)
+  ]
+  const fields = new Map([...groups.flatMap(group => group.fields), ...extras].map(item => [item.id, item]))
   const sections = (d = {}, all = false) => groups.map(group => ({
     ...group, fields: group.fields.filter(f => all || !f.when || f.when(d))
   }))
@@ -319,7 +347,7 @@ const ReviewKit = (() => {
     }
   }
 
-  return { sections, parse, audit }
+  return { sections, parse, audit, states, extras }
 })()
 
 if (typeof module !== 'undefined' && module.exports) module.exports = ReviewKit

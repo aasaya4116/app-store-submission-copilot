@@ -1,0 +1,3 @@
+Guideline 5.1.1(v) – Account sign-in
+
+The app requires registration before users can browse the public field guide. Explain why the public content needs an account or allow access without registration.

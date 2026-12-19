@@ -76,12 +76,12 @@
     });
   }
 
-  function makeField(field) {
+  function makeField(field, prefix = '', onEdit) {
     const item = ui('div', '', 'field');
     if (['version', 'build'].includes(field.id)) item.classList.add('half');
     const label = ui('label', field.label);
     const control = ui(field.type === 'text' ? 'input' : field.type);
-    control.id = label.htmlFor = 'answer-' + field.id;
+    control.id = label.htmlFor = prefix + 'answer-' + field.id;
     control.name = field.id;
     control.autocomplete = 'off';
     if (field.type === 'select') {
@@ -95,22 +95,20 @@
     item.append(label, control);
     if (field.help) {
       const hint = ui('p', field.help);
-      hint.id = 'help-' + field.id;
+      hint.id = prefix + 'help-' + field.id;
       item.append(hint);
     }
     const problem = ui('p', '', 'problem');
-    problem.id = 'problem-' + field.id;
+    problem.id = prefix + 'problem-' + field.id;
     problem.hidden = true;
     item.append(problem);
-    control.setAttribute('aria-describedby', [field.help && 'help-' + field.id, problem.id].filter(Boolean).join(' '));
+    control.setAttribute('aria-describedby', [field.help && prefix + 'help-' + field.id, problem.id].filter(Boolean).join(' '));
     control.addEventListener(field.type === 'select' ? 'change' : 'input', () => {
-      dirty = true;
-      if (control.value) data[field.id] = control.value;
-      else delete data[field.id];
       // Conditional questions may change. Keep the active input and caret
       // untouched for ordinary keystrokes.
       const oldFields = sections[step].fields.map(f => f.id).join(',');
-      refresh();
+      update({ [field.id]: control.value });
+      if (onEdit) return onEdit();
       if (oldFields !== sections[step].fields.map(f => f.id).join(',')) {
         drawForm();
         ($(control.id) || $('form-title')).focus({ preventScroll: true });
@@ -121,12 +119,12 @@
 
   // Keep problems visible beside the answer, including on small screens
   // where the live checks are below the form.
-  function drawProblems() {
+  function drawProblems(prefix = '') {
     for (const check of report.checks) {
-      const control = $('answer-' + check.field);
+      const control = $(prefix + 'answer-' + check.field);
       if (!control) continue;
-      const problem = $('problem-' + check.field);
-      const hint = $('help-' + check.field);
+      const problem = $(prefix + 'problem-' + check.field);
+      const hint = $(prefix + 'help-' + check.field);
       const blocked = check.status === 'block';
       control.setAttribute('aria-invalid', String(blocked));
       if (hint) hint.hidden = blocked && hint.textContent === check.detail;
@@ -140,7 +138,7 @@
     $('step-number').textContent = 'Step ' + (step + 1) + ' of ' + sections.length;
     $('form-title').textContent = section.title;
     $('description').textContent = section.description;
-    $('fields').replaceChildren(...section.fields.map(makeField));
+    $('fields').replaceChildren(...section.fields.map(f => makeField(f)));
     drawProblems();
     $('prev').hidden = step === 0;
     $('next-step').querySelector('span').textContent = step === sections.length - 1 ? 'View drafts' : 'Continue';
@@ -222,6 +220,21 @@
     $('copy-draft').disabled = $('save-draft').disabled = !text;
   }
 
+  function update(changes) {
+    dirty = true;
+    if (['version', 'build'].some(id => data[id] && Object.hasOwn(changes, id) && changes[id] !== data[id])) {
+      // A prior approval or successful run cannot be carried to a new binary.
+      const previous = ['reviewState', 'testedBuild', 'smoke', 'guestTest', 'demoTest', 'deleteTest', 'resolved'];
+      if (previous.some(id => data[id])) notify('Candidate changed. Reconfirm the review status and device tests for this build.');
+      for (const id of previous) delete data[id];
+    }
+    for (const [field, value] of Object.entries(changes)) {
+      if (value) data[field] = value;
+      else delete data[field];
+    }
+    refresh();
+  }
+
   function refresh() {
     sections = ReviewKit.sections(data);
     report = ReviewKit.audit(data);
@@ -229,6 +242,7 @@
     drawProblems();
     drawChecks();
     drawDocument();
+    tools.context();
   }
 
   // No persistence. Replacement requires consent after any unsaved edit.
@@ -242,13 +256,14 @@
       $('sample-badge').hidden = !example;
       $('example').querySelector('span').textContent = example ? 'Reset example' : 'Try an example';
       $('draft-kind').value = 'notes';
+      tools.reset();
       refresh();
-      drawForm();
+      tools.open('guide');
       showView(false);
-      focusAt($('form-title'), document.querySelector('main'));
+      focusAt($('guide-body'), document.querySelector('main'));
       notify(example ? 'Example loaded. Choose New for a blank review.' : Object.keys(data).length ? 'Answers imported.' : 'New review started.');
     };
-    if (!dirty) return apply();
+    if (!dirty && !tools.hasFiles()) return apply();
     dialog.returnValue = '';
     dialog.addEventListener('close', () => {
       if (dialog.returnValue === 'replace') apply();
@@ -289,12 +304,12 @@
   });
   $('export').addEventListener('click', () => {
     try {
-      const visible = sections.flatMap(section => section.fields.map(f => f.id));
+      const visible = [...sections.flatMap(section => section.fields.map(f => f.id)), ...ReviewKit.extras.map(f => f.id)];
       const answers = Object.fromEntries(visible.filter(id => data[id]).map(id => [id, data[id]]));
       const text = JSON.stringify(ReviewKit.parse(answers), null, 2) + '\n';
       download(text, 'review-answers.json', 'application/json');
       dirty = false;
-      notify('Save the JSON file to resume later. It includes the applicable questions only.');
+      notify('Save the JSON to resume. Feedback, screenshots and imported Apple reports are excluded.');
     } catch (error) {
       notify(error.message);
     }
@@ -334,6 +349,15 @@
     }
   });
 
+  const tools = mountTools({
+    $, ui, icon, notify, makeField, drawForm, drawProblems, download, update, goTo, focusAt,
+    current: () => ({ data, sections, report }),
+    showDrafts() {
+      $('draft-kind').value = report.reply ? 'reply' : 'notes';
+      drawDocument();
+      showView(true, true);
+    }
+  });
   refresh();
-  drawForm();
+  tools.open('guide');
 })();

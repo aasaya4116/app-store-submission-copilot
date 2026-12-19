@@ -1,7 +1,7 @@
 {
   "name": "app-review-kit",
-  "version": "0.1.0",
-  "description": "A local preflight for iOS submissions and App Review feedback.",
+  "version": "0.2.0",
+  "description": "An open-source App Store submission copilot for first-time founders and AI-assisted developers.",
   "private": true,
   "license": "MIT",
   "type": "commonjs",

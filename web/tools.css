@@ -1,0 +1,66 @@
+#tools { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-block: 6px; border-block: 1px solid var(--line); }
+#tools button { color: #bcbcc5; font-weight: 540; border-radius: 8px; }
+#tools button[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold); }
+.context, .context span { display: flex; align-items: center; gap: 8px; }
+.context { justify-content: space-between; margin: 16px 0 22px; color: var(--muted); font-size: .8125rem; flex-wrap: wrap; }
+.context svg { width: 14px; }
+.split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.22fr); align-items: start; gap: 24px; }
+.guide { grid-template-columns: minmax(0,1.85fr) minmax(320px,1fr); }
+.tool { padding: var(--pad); min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 16px; }
+.tool h2 { font-size: 1.45rem; margin: 12px 0; }
+.tool h2:first-child { margin-top: 0; }
+.tool h3 { font-size: 1.0625rem; line-height: 1.35; margin: 8px 0; }
+.tool p, .tool li, .tool pre { line-height: 1.6; }
+.tool ol { padding-left: 24px; font-size: .9375rem; }
+.tool li + li { margin-top: 8px; }
+.tool pre { font: .875rem/1.55 system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+#connect pre { background: var(--bg); border-radius: 8px; padding: 16px; font-family: ui-monospace, monospace; margin-top: 16px; user-select: all; }
+.tool article { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+.tool article .eyebrow { color: var(--tone); }
+.tool > label, #listing-fields .field { margin-top: 22px; }
+.tool .buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+.tool .reference, .tool .quiet { color: var(--gold); }
+.tool .reference { padding: 8px 0; font-weight: 500; font-size: .875rem; }
+.tool .reference svg { width: 14px; }
+.tool .warning { color: var(--red); }
+.tool button:disabled { opacity: .54; cursor: default; }
+#guide-body { padding: clamp(24px, 4vw, 48px) 0; }
+#guide-body .field { display: flex; flex-direction: column; gap: 16px; }
+#guide-body label { font-size: clamp(1.45rem, 2.3vw, 2rem); font-weight: 620; line-height: 1.2; margin: 0; letter-spacing: -.025em; }
+#guide-body .field p { font-size: .9375rem; margin: 0; }
+#guide-body .field [id^="guide-help"] { order: -1; }
+#guide-body label { order: -2; }
+#guide-body .field :is(input,select,textarea) { margin-top: 6px; }
+#guide-body :is(a, button), #connect-output > button { margin: 16px 16px 0 0; }
+#guide-body .location { font-size: .8125rem; margin-top: 16px; color: #c6c6cc; }
+#guide-body .reference { color: var(--muted); }
+#guide-count, .counter, .plan-count { color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+#plan-sections { margin: 18px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.plan-row { width: 100%; text-align: left; justify-content: start; padding-inline: 4px; gap: 12px; font-weight: 520; border-radius: 6px; }
+.plan-index { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; border: 1px solid #46464e; color: var(--muted); font-size: .8125rem; }
+.plan-row[data-status="pass"] .plan-index { color: var(--green); border-color: #275348; }
+.plan-row[data-status="block"] .plan-index { color: var(--red); border-color: #813e3e; }
+.plan-count { margin-left: auto; color: var(--tone); }
+#remedies .reference { display: flex; justify-content: start; margin: 10px 0; }
+#listing-output { margin-top: 16px; }
+#listing-output h3 { margin-right: auto; }
+#listing-output .progress-copy { flex-wrap: wrap; gap: 4px 10px; }
+#listing-output article:last-child pre { max-height: 300px; overflow-y: auto; }
+@media (hover:hover) {
+  #tools button:hover, .tool .reference:hover, .plan-row:hover { color: var(--gold); background: var(--gold-soft); }
+}
+@media (max-width: 970px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 679px) {
+  .intro { margin: 18px 0; gap: 8px; }
+  .intro p { display: none; }
+  .intro h1 { font-size: 1.375rem; }
+  .sample-btn { font-size: .8125rem; border: 0; padding: 0; }
+  #tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; }
+  #tools button { padding: 8px 4px; font-size: .8125rem; }
+  .context { margin: 14px 0; }
+  .context, .tool .actions { flex-wrap: wrap; }
+  #guide-body .field { gap: 12px; }
+  .tool .actions button { padding: 8px 12px; }
+}
