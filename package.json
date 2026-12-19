@@ -1,0 +1,16 @@
+{
+  "name": "app-review-kit",
+  "version": "0.1.0",
+  "description": "A local preflight for iOS submissions and App Review feedback.",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": { "app-review-kit": "bin/review.cjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.cjs",
+    "check": "node --test && node scripts/build.cjs --check",
+    "demo": "node bin/review.cjs check examples/fieldnote.json"
+  }
+}

@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>App Review Kit · App Store preflight</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --panel: #141416;
+  --raised: #1a1a1d;
+  --line: #2a2a2e;
+  --text: #f0f0f2;
+  --muted: #a0a0a8;
+  --gold: #c8a96e;
+  --gold-soft: rgba(200, 169, 110, .1);
+  --green: #40cf9e;
+  --red: #ff8888;
+  --pad: clamp(18px, 2vw, 30px);
+  font: 400 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, p, pre { margin: 0; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+body, button, input, textarea { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+::selection { background: var(--gold); color: var(--bg); }
+.symbols, .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.skip { position: absolute; top: -100px; left: 12px; padding: 12px 18px; background: var(--gold); color: var(--bg); z-index: 5; }
+.skip:focus { top: 8px; }
+.shell { width: min(1380px, 92%); margin-inline: auto; }
+svg { width: 17px; height: 17px; flex: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.back { transform: rotate(180deg); }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+button, a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--text);
+  font: 600 .875rem/1.3 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color .18s, background .18s, border-color .18s, transform .18s;
+}
+.primary { background: var(--gold); color: var(--bg); padding-inline: 22px; }
+.outlined { border-color: #3b3b40; }
+.quiet { color: #c5c5cc; padding-inline: 10px; }
+.eyebrow { text-transform: uppercase; font-size: .6875rem; font-weight: 650; letter-spacing: .17em; line-height: 1.4; color: var(--gold); }
+h1, h2 { letter-spacing: -.025em; font-weight: 620; line-height: 1.18; }
+h1 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); }
+h2 { font-size: 1.65rem; margin: 9px 0; }
+p { font-size: .9375rem; color: var(--muted); }
+header { border-bottom: 1px solid var(--line); }
+.bar, .brand, .files, .intro, .progress-copy, .step-heading, .actions, .draft-actions, .compact, .finding-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bar { min-height: 75px; }
+.brand { font-size: 1.125rem; font-weight: 660; letter-spacing: -.025em; }
+.brand svg { color: var(--gold); width: 36px; height: 36px; stroke: none; }
+.intro { margin: clamp(28px, 4vw, 56px) 0 32px; flex-wrap: wrap; }
+.intro p { margin-top: 10px; }
+.sample-btn { color: var(--gold); border-color: #493d2a; }
+.workspace { display: grid; gap: 22px; align-items: start; }
+.workspace > * { min-width: 0; }
+.panel { border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.steps { min-width: 0; }
+.progress-copy { margin-bottom: 10px; }
+#fraction { color: var(--muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+progress { display: block; width: 100%; appearance: none; background: var(--line); height: 5px; border: 0; border-radius: 8px; overflow: hidden; color: var(--gold); }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--gold); border-radius: 8px; transition: width .2s; }
+progress::-moz-progress-bar { background: var(--gold); border-radius: 8px; }
+#step-list { display: none; }
+.compact { margin-top: 16px; }
+#jump { flex: 1; }
+.private { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; font-size: .8125rem; line-height: 1.5; }
+.private strong { color: var(--text); margin-right: 7px; font-weight: 600; }
+.private svg { width: 15px; margin-top: 1px; }
+
+/* Questions */
+.questions { padding: var(--pad); }
+.step-heading { min-height: 22px; }
+#sample-badge { color: var(--gold); font-size: .75rem; font-weight: 600; border-radius: 999px; background: var(--gold-soft); padding: 3px 10px; }
+#form-title, .field, .results, #document { scroll-margin-block-start: 24px; }
+#form-title:focus { outline: none; }
+.caution { margin-top: 8px; font-size: .8125rem; }
+#fields { display: grid; gap: 21px 16px; margin-block: 26px; }
+.field { min-width: 0; grid-column: 1 / -1; }
+label { display: block; font-size: .90625rem; font-weight: 560; line-height: 1.45; margin-bottom: 8px; }
+input, textarea, select {
+  display: block;
+  font: inherit;
+  color: var(--text);
+  background-color: var(--raised);
+  border: 1px solid #3d3d44;
+  border-radius: 10px;
+  min-height: 46px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 13px;
+  transition: border-color .15s;
+}
+select { cursor: pointer; text-overflow: ellipsis; white-space: normal; }
+select:has(option[value=""]:checked), input::placeholder, textarea::placeholder { color: #93939f; opacity: 1; }
+option { color: var(--text); background: var(--raised); }
+textarea { resize: vertical; min-height: 100px; }
+input:focus, textarea:focus, select:focus { border-color: var(--gold); outline: 2px solid var(--gold-soft); outline-offset: 1px; }
+.field p { font-size: .8125rem; margin-top: 7px; }
+.field [aria-invalid="true"] { border-color: var(--red); }
+.field .problem { color: var(--red); }
+.actions { padding-top: 21px; border-top: 1px solid var(--line); }
+#next-step { margin-left: auto; }
+
+/* Live review */
+.results { position: relative; }
+.views, #counts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.views { border-bottom: 1px solid var(--line); }
+.views button { border: none; border-radius: 0; color: var(--muted); min-height: 57px; position: relative; }
+.views [aria-pressed="true"] { color: var(--gold); }
+.views [aria-pressed="true"]::after { position: absolute; content: ""; left: 13%; right: 13%; height: 2px; background: var(--gold); bottom: -1px; }
+#checks, #drafts { padding: 22px var(--pad); }
+#counts { gap: 6px; margin-bottom: 19px; }
+[data-status="block"] { --tone: var(--red); }
+[data-status="pass"] { --tone: var(--green); }
+[data-status="verify"] { --tone: var(--gold); }
+#counts button { flex-direction: column; gap: 5px; padding: 12px 1px; font-size: .8125rem; font-weight: 500; background: var(--raised); border-radius: 10px; color: #c1c1c9; }
+#counts button:disabled { cursor: default; }
+#counts [aria-pressed="true"] { border-color: var(--tone); color: var(--text); }
+#counts strong { color: var(--tone); font-weight: 600; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+#counts button:disabled strong { color: var(--muted); }
+details { border-top: 1px solid var(--line); }
+summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  font-size: .90625rem;
+  font-weight: 570;
+  min-height: 54px;
+  padding-block: 12px;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--tone); }
+summary svg { margin-left: auto; color: var(--muted); transition: transform .2s; }
+details[open] summary svg { transform: rotate(180deg); }
+details p { font-size: .875rem; line-height: 1.55; margin-left: 18px; }
+.finding-actions { gap: 2px 15px; justify-content: flex-start; flex-wrap: wrap; margin: 4px 0 8px 18px; }
+.finding-actions button, .finding-actions a { border: none; padding: 0; font-size: .8125rem; color: var(--gold); gap: 5px; }
+.finding-actions a { color: #c1c1c9; }
+.finding-actions svg { width: 14px; height: 14px; }
+#expand { width: 100%; color: var(--gold); font-size: .8125rem; }
+.footnote, .draft-help { font-size: .8125rem; }
+.footnote { border-top: 1px solid var(--line); padding-top: 16px; }
+.draft-help { margin: 16px 0 10px; }
+#document {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 44vh;
+  overflow-y: auto;
+  font: 400 .875rem/1.6 Inter, system-ui, sans-serif;
+}
+.draft-actions { flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
+.draft-actions button { flex: auto; }
+#back-to-form { margin: 0 auto 12px; display: flex; }
+footer { color: var(--muted); font-size: .8125rem; text-align: center; padding: 32px 0; }
+dialog { width: min(420px, 90%); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; color: var(--text); }
+dialog h2 { margin-top: 0; font-size: 1.25rem; }
+dialog .actions { margin-top: 20px; flex-wrap: wrap; }
+dialog::backdrop { background: rgba(0,0,0,.77); }
+#notice:not(:empty) { position: fixed; z-index: 3; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 480px); background: #242428; box-shadow: 0 8px 32px #0006; border-radius: 12px; border: 1px solid #494951; color: var(--text); padding: 12px 18px; font-size: .875rem; }
+
+@media (min-width: 560px) {
+  #fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field.half { grid-column: auto; }
+}
+@media (min-width: 1200px) {
+  .workspace { grid-template-columns: minmax(205px, 1fr) minmax(0, 2.65fr) minmax(0, 2fr); gap: 24px; }
+  .steps { padding: 15px 6px 0 0; position: sticky; top: 20px; }
+  #step-list { display: grid; gap: 4px; margin: 24px 0; }
+  #step-list button { justify-content: flex-start; padding: 10px; gap: 11px; text-align: left; color: #b6b6bf; border-radius: 10px; font-weight: 540; }
+  .step-index { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #494950; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+  .step-index svg { color: var(--green); }
+  #step-list button[aria-current] { background: var(--gold-soft); color: var(--gold); }
+  [aria-current] .step-index { border-color: var(--gold); color: var(--gold); }
+  #step-list .step-index[data-status="block"] { color: var(--red); border-color: var(--red); }
+  .private { padding: 18px 2px 0; border-top: 1px solid var(--line); }
+  .private strong { display: block; margin-bottom: 5px; }
+  .compact, #back-to-form { display: none; }
+  .results { position: sticky; top: 20px; }
+  input, textarea, select { font-size: .9375rem; }
+}
+@media (min-width: 680px) and (max-width: 1199px) {
+  .shell { max-width: 780px; }
+  .questions, #checks, #drafts { padding: 28px; }
+}
+@media (max-width: 679px) {
+  .bar { flex-wrap: wrap; padding: 14px 0 8px; gap: 5px; }
+  .brand { font-size: 1.0625rem; }
+  .brand svg { width: 30px; height: 30px; }
+  .files { width: 100%; gap: 3px; }
+  .files button, .compact button { font-size: .8125rem; gap: 6px; padding-inline: 9px; }
+  .files button:first-child { padding-left: 0; }
+  .intro { margin: 24px 0; gap: 14px; }
+  .intro p { font-size: .875rem; }
+  .workspace { gap: 16px; }
+  .compact { gap: 8px; }
+  .private { font-size: .8125rem; }
+  .actions .primary { padding-inline: 16px; }
+  #checks, #drafts { padding: 16px; }
+}
+@media (max-width: 360px) {
+  .files svg, #jump-results svg, .draft-actions svg { display: none; }
+  #counts button { font-size: .75rem; }
+}
+@media (hover: hover) {
+  .primary:hover { background: #d8b978; transform: translateY(-1px); }
+  .outlined:hover, #counts button:enabled:hover { border-color: var(--gold); color: var(--gold); }
+  .quiet:hover, #step-list button:hover, .views button:hover, summary:hover { color: var(--gold); }
+  .finding-actions :is(a, button):hover { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="m2 6 2 2 4-4m-6 9 2 2 4-4m-6 9 2 2 4-4M12 6h10m-10 7h10m-10 7h10"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4Zm8-2v6h6M9 12h6m-6 4h5"/></symbol>
+    <symbol id="sample" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 6h18M9 9v12"/></symbol>
+  </svg>
+
+  <a class="skip" href="#form-title">Skip to questions</a>
+  <header>
+    <div class="shell bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3 36 12 20 21 4 12Z" fill="currentColor"/>
+          <path d="m4 19.5 16 9 16-9M4 27l16 9 16-9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="m14.5 12 4 3.2 7-6.5" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+        App Review Kit
+      </div>
+      <div class="files">
+        <button type="button" id="new" class="quiet"><svg aria-hidden="true"><use href="#plus"/></svg>New</button>
+        <button type="button" id="import" class="quiet"><svg aria-hidden="true"><use href="#upload"/></svg>Import<span class="sr"> JSON</span></button>
+        <input type="file" id="picker" accept=".json,application/json" hidden aria-label="Import answers from JSON">
+        <button type="button" id="export" class="outlined"><svg aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <noscript>Open the standalone HTML file in a browser with JavaScript enabled to run checks locally.</noscript>
+    <div class="intro">
+      <div>
+        <h1>App Store preflight</h1>
+        <p>Find gaps in your iOS submission and prepare notes for Apple.</p>
+      </div>
+      <button id="example" class="sample-btn outlined" type="button"><svg aria-hidden="true"><use href="#sample"/></svg><span>Try an example</span></button>
+    </div>
+
+    <div class="workspace">
+      <nav class="steps" aria-label="Submission sections">
+        <div class="progress-copy">
+          <span class="eyebrow">Answered</span>
+          <span id="fraction" aria-live="polite"></span>
+        </div>
+        <progress id="progress" aria-label="Questions answered" value="0" max="1"></progress>
+        <div id="step-list"></div>
+        <div class="compact">
+          <select id="jump" aria-label="Jump to section"></select>
+          <button id="jump-results" class="outlined" type="button">Checks<svg aria-hidden="true"><use href="#down"/></svg></button>
+        </div>
+        <p class="private"><svg aria-hidden="true"><use href="#lock"/></svg><span><strong>Only in this tab</strong>Export to keep your answers before closing or refreshing.</span></p>
+      </nav>
+
+      <section class="panel questions" aria-labelledby="form-title">
+        <div class="step-heading">
+          <span class="eyebrow" id="step-number"></span>
+          <span id="sample-badge" hidden>Example data</span>
+        </div>
+        <h2 id="form-title" tabindex="-1"></h2>
+        <p id="description"></p>
+        <p class="caution">Leave out credentials and personal details.</p>
+        <form id="fields" autocomplete="off" novalidate></form>
+        <div class="actions">
+          <button id="prev" type="button" class="quiet"><svg aria-hidden="true" class="back"><use href="#next"/></svg>Back</button>
+          <button id="next-step" type="button" class="primary"><span>Continue</span><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </section>
+
+      <aside id="results" class="panel results" aria-label="Review checks and drafts">
+        <div class="views">
+          <button id="checks-button" type="button" aria-controls="checks" aria-pressed="true"><svg aria-hidden="true"><use href="#list"/></svg>Checks</button>
+          <button id="drafts-button" type="button" aria-controls="drafts" aria-pressed="false"><svg aria-hidden="true"><use href="#file"/></svg>Drafts</button>
+        </div>
+        <section id="checks" aria-label="Checks by status">
+          <div id="counts" role="group" aria-label="Filter by status"></div>
+          <p id="summary" class="sr" aria-live="polite"></p>
+          <div id="findings"></div>
+          <button class="quiet" type="button" id="expand" hidden></button>
+          <p class="footnote">These checks use your answers. Only Apple can approve your submission.</p>
+        </section>
+        <section id="drafts" aria-label="Review drafts" hidden>
+          <label for="draft-kind" class="eyebrow">Document</label>
+          <select id="draft-kind">
+            <option value="notes">Reviewer notes</option>
+            <option value="testPlan">Test plan</option>
+            <option value="reply">Reply to App Review</option>
+          </select>
+          <p class="draft-help">Verify the details and replace any placeholders before sharing.</p>
+          <pre tabindex="0" id="document" dir="auto"></pre>
+          <div class="draft-actions">
+            <button type="button" id="copy-draft" class="primary"><svg aria-hidden="true"><use href="#copy"/></svg>Copy</button>
+            <button type="button" id="save-draft" class="outlined"><svg aria-hidden="true"><use href="#download"/></svg>Download</button>
+          </div>
+        </section>
+        <button id="back-to-form" class="quiet" type="button">Back to questions<svg class="back" aria-hidden="true"><use href="#down"/></svg></button>
+      </aside>
+    </div>
+  </main>
+  <footer class="shell">Independent open-source tool. Unaffiliated with Apple.</footer>
+  <dialog aria-labelledby="replace-title" aria-describedby="replace-help">
+    <h2 id="replace-title">Replace your answers?</h2>
+    <p id="replace-help">Your changes will be lost. Cancel and export a JSON file first if you want to keep them.</p>
+    <form method="dialog" class="actions">
+      <button class="quiet" value="cancel" autofocus>Cancel</button>
+      <button class="primary" value="replace">Replace answers</button>
+    </form>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script>
+'use strict'
+
+// This module runs unchanged in a browser and in Node. Each visible question
+// contributes a single check. Blank inputs always require verification.
+const ReviewKit = (() => {
+  const help = 'https://developer.apple.com/help/app-store-connect/'
+  const guidelines = 'https://developer.apple.com/app-store/review/guidelines/'
+  const sources = {
+    access: ['5.1.1(v) · Accounts', guidelines + '#privacy'],
+    deletion: ['5.1.1(v) · Deletion', 'https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion'],
+    complete: ['2.1 · App completeness', guidelines + '#app-completeness'],
+    metadata: ['2.3 · Accurate metadata', guidelines + '#accurate-metadata'],
+    privacy: ['5.1.1 · Privacy', guidelines + '#privacy'],
+    data: ['App Privacy', help + 'manage-app-information/manage-app-privacy/'],
+    age: ['Age rating', help + 'manage-app-information/set-an-app-age-rating/'],
+    app: ['App information', help + 'reference/app-information/app-and-compliance-information/'],
+    listing: ['Version information', help + 'reference/app-information/platform-version-information/'],
+    build: ['Build selection', help + 'manage-builds/choose-a-build-to-submit/'],
+    submit: ['Submit an app', help + 'manage-submissions-to-app-review/submit-an-app/'],
+    review: ['Unresolved issues', help + 'manage-submissions-to-app-review/manage-a-submission-with-unresolved-issues/'],
+    reply: ['Reply to App Review', help + 'manage-submissions-to-app-review/reply-to-app-review-messages/'],
+  }
+
+  const options = entries => Object.entries(entries)
+  const yesNo = options({ yes: 'Yes', no: 'No' })
+  const hasAccount = d => ['mixed', 'private', 'gated'].includes(d.access)
+  const supportsSignup = d => d.access === 'automatic' || (hasAccount(d) && d.signup === 'yes')
+  const retry = d => d.stage === 'retry'
+  const pathInApp = d => supportsSignup(d) && ['app', 'web'].includes(d.deletion)
+  const guest = d => d.access === 'mixed'
+  const realAttempt = d => ['credentials', 'demo'].includes(d.reviewer)
+  const block = detail => ['block', detail]
+  const verify = detail => ['verify', detail]
+  const yes = detail => value => value === 'no' && block(detail)
+  const question = (id, label, ref, help, extra = {}) => ({ id, label, ref, help, type: 'text', ...extra })
+  const select = (id, label, ref, help, choices, extra = {}) =>
+    question(id, label, ref, help, { type: 'select', options: options(choices), ...extra })
+  const confirm = (id, label, ref, help, when) =>
+    question(id, label, ref, help, { type: 'select', options: yesNo, test: yes(help), when })
+
+  function checkUrl(value) {
+    let url
+    try { url = new URL(value) } catch { return block('Enter a complete public URL, including https://.') }
+    if (!/^https?:\/\//i.test(value) || url.username || url.password || /\s/.test(value)) {
+      return block('Use a public HTTP or HTTPS address without embedded credentials or spaces.')
+    }
+    const host = url.hostname.replace(/\.$/, '')
+    if (!host.includes('.') || /(^|\.)(localhost|local|test|invalid|example|example\.(com|net|org))$/.test(host)
+        || /^(0|127|10|192\.168|169\.254|172\.(1[6-9]|2\d|3[01]))\./.test(host)) {
+      return block('Replace the example or internal address with your public page.')
+    }
+    if (url.protocol === 'http:') return verify('Confirm this address is secure and reachable. Prefer HTTPS.')
+  }
+
+  const groups = [
+    {
+      id: 'app', title: 'App details',
+      description: 'Start with the version you intend to send to Apple.',
+      fields: [
+        question('name', 'App Store name', 'app', 'Use the public name from App Information (2–30 characters).', {
+          placeholder: 'Fieldnote',
+          test: v => ([...v].length < 2 || [...v].length > 30) && block('Use 2–30 characters for your localized app name.')
+        }),
+        select('stage', 'Submission type', 'submit', 'Choose the current submission. A resubmission adds a reply draft.', {
+          first: 'First submission', update: 'Version update', retry: 'Resubmission after rejection'
+        }),
+        question('version', 'Version on the build', 'build', 'Use the version shown for the uploaded binary.', {
+          placeholder: '1.2.0', test: v => !/^\d+(\.\d+){0,2}$/.test(v) && verify('Check the version number on the uploaded binary.')
+        }),
+        question('build', 'Candidate build number', 'build', 'Copy the build number from the upload, especially if your build service increments it.', {
+          placeholder: '12', test: v => !/^\d+(\.\d+){0,2}$/.test(v) && verify('Confirm this exact build number in App Store Connect.')
+        }),
+        question('purpose', 'Who is it for and what can they do?', 'complete', 'Give the reviewer a one-sentence overview.', {
+          type: 'textarea', placeholder: 'Birdwatchers can identify local birds and save sightings.'
+        }),
+      ]
+    },
+    {
+      id: 'access', title: 'Account access',
+      description: 'Trace a fresh launch. Separate actions that need an identity from those that work without one.',
+      fields: [
+        select('access', 'What can people do before signing in?', 'access', 'Consider the actual app, including whether public screens can load their data.', {
+          none: 'Everything · no account is ever created',
+          automatic: 'Everything · a guest account is created automatically',
+          mixed: 'Browse first, sign in for personal features',
+          private: 'Everything depends on a specific account',
+          gated: 'Login blocks features that could work publicly'
+        }, { test: v => v === 'gated' && block('Check the login requirement. Allow useful public actions before sign-in or document a defensible need for identity. Test the underlying requests while signed out.') }),
+        question('guestPath', 'Guest walkthrough', 'access', 'Name the first button and a useful action available without signing in.', {
+          when: guest, placeholder: 'Tap Explore as guest → Birds → Search for robin.'
+        }),
+        question('accountReason', 'What requires an identity and why?', 'access', 'Describe the private data or account feature. Explain why access is needed at that step.', {
+          when: hasAccount, placeholder: 'An account keeps personal sightings in sync across devices.'
+        }),
+        select('reviewer', 'How will Apple access the full app?', 'complete', 'Use the dedicated sign-in fields in App Store Connect. Never enter credentials here.', {
+          credentials: 'Working demo account in App Store Connect',
+          demo: 'Full demo mode approved by Apple',
+          missing: 'No working reviewer access'
+        }, { when: hasAccount, test: v => v === 'missing' && block('Provide working demo access. If legal or security constraints require a demo mode, arrange prior approval with Apple.') }),
+        question('demoPath', 'How do reviewers start demo mode?', 'complete', 'Provide exact steps to reach all features in the demo.', {
+          when: d => hasAccount(d) && d.reviewer === 'demo'
+        }),
+        select('signup', 'Can the app create an account?', 'deletion', 'Include automatic accounts and sign-up paths that open a website.', {
+          yes: 'Yes, including automatic creation', no: 'No, existing accounts only'
+        }, { when: hasAccount }),
+        select('deletion', 'How does someone initiate account deletion?', 'deletion', 'Look for a discoverable path to delete the entire account.', {
+          app: 'Inside the app', web: 'Direct link in the app to finish on the web',
+          support: 'Only through customer support', disabled: 'Deactivate or sign out only', missing: 'No deletion option'
+        }, { when: supportsSignup, test: v => {
+          if (v === 'support') return verify('Support-only deletion is generally insufficient. Check whether a highly regulated exception applies. Otherwise provide in-app initiation.')
+          if (v === 'disabled' || v === 'missing') return block('Let people start permanent account deletion in the app. Signing out or disabling an account leaves the record intact.')
+        }}),
+        question('deletePath', 'Where is permanent deletion?', 'deletion', 'Give the taps, confirmation steps and any processing delay.', {
+          when: pathInApp, placeholder: 'Profile → Settings → Delete account → Confirm.'
+        }),
+      ]
+    },
+    {
+      id: 'privacy', title: 'Privacy',
+      description: 'Check the release build and the services it uses. Only you can verify the answers in App Store Connect.',
+      fields: [
+        question('privacyUrl', 'Privacy policy URL', 'data', 'Use the public policy URL entered in App Privacy. This check only looks at the address.', {
+          placeholder: 'https://…', test: checkUrl
+        }),
+        confirm('policyVisible', 'Can people open the policy inside the app?', 'privacy', 'Make the privacy policy easy to find and open in the app.'),
+        confirm('disclosures', 'Are the published privacy answers accurate?', 'data', 'Compare App Privacy to actual data collection, linking and tracking across your backend and third-party SDKs, including analytics and crash reports.'),
+        confirm('permissions', 'Have you checked permissions and consent?', 'privacy', 'Review purpose strings, optional access and tracking consent where applicable. Choose Yes if you verified no such access is used.'),
+      ]
+    },
+    {
+      id: 'listing', title: 'Store listing',
+      description: 'Check each localization and the contact details Apple needs.',
+      fields: [
+        question('supportUrl', 'Support URL', 'listing', 'Use the public support page with a way to contact you. This check only looks at the address.', {
+          placeholder: 'https://…', test: checkUrl
+        }),
+        confirm('linksLive', 'Do the public links work signed out?', 'complete', 'Open the public privacy and support pages in a private window. Confirm they show real content and working contact information.'),
+        question('keywords', 'Keywords for this localization', 'listing', 'Use comma-separated terms. Apple allows up to 100 bytes. Check each localization separately.', {
+          placeholder: 'birds,nature,wildlife',
+          test: v => {
+            if (new TextEncoder().encode(v).length > 100) return block('Shorten the keywords to 100 UTF-8 bytes or fewer, including commas.')
+            if (v.split(',').some(term => [...term.trim()].length < 3)) return verify('Check for empty or very short terms. Apple asks for keywords longer than two characters.')
+          }
+        }),
+        confirm('description', 'Is the description complete and accurate?', 'listing', 'Check the description, supported features and any required update notes for each language.'),
+        confirm('screenshots', 'Do screenshots show the current app in use?', 'metadata', 'Include real screens beyond login, check the required sizes and remove personal information.'),
+        confirm('ageRating', 'Is the age rating questionnaire complete?', 'age', 'Answer the age rating questions in App Information based on the actual content and capabilities.'),
+        confirm('contact', 'Can the review team reach you?', 'complete', 'Verify the App Review contact name, email and phone in App Store Connect. Keep personal details out of this file.'),
+      ]
+    },
+    {
+      id: 'testing', title: 'Device tests',
+      description: 'Use the exact binary you intend to submit. Run through each path with test data.',
+      fields: [
+        question('testedBuild', 'Build number installed for testing', 'build', 'Check the installed build, not just the latest upload.', {
+          test: (v, d) => !d.build ? verify('Enter a candidate build first.') : v !== d.build && block('You tested a different build. Install the candidate and repeat the applicable tests.')
+        }),
+        confirm('smoke', 'Did the main flow work on a physical device?', 'complete', 'Try a clean launch, the main task and a relaunch against release services. Include a compatible iPad when relevant.'),
+        confirm('guestTest', 'Did public actions work while signed out?', 'access', 'Try the guest path on a fresh install. Check live data, details, and returning from a canceled sign-in prompt.', guest),
+        confirm('demoTest', 'Did full reviewer access work?', 'complete', 'Test from a fresh session with populated demo data, no expired credentials and no inaccessible verification steps.', d => hasAccount(d) && realAttempt(d)),
+        confirm('deleteTest', 'Did deletion work with a disposable account?', 'deletion', 'Use a separate test account. Verify the full deletion process, expected timing and loss of access after completion. Preserve the review login.', pathInApp),
+        question('steps', 'Main task walkthrough', 'complete', 'Give reviewers the taps and expected result for a core feature. Leave out passwords and personal details.', {
+          type: 'textarea', placeholder: 'Open a bird → Log sighting → Save. The sighting appears in Journal.'
+        }),
+      ]
+    },
+    {
+      id: 'review', title: 'App Review',
+      description: 'Compare the selected build with your test results. Read the drafts before sharing them.',
+      fields: [
+        select('reason', 'What did Apple flag?', 'reply', 'Choose the primary issue. Address every additional issue in the change summary.', {
+          access: '5.1.1(v) · Sign-in barrier', deletion: '5.1.1(v) · Account deletion', demo: '2.1 · Access or app completeness',
+          metadata: '2.3 · Inaccurate metadata', other: 'Another issue'
+        }, { when: retry }),
+        question('otherIssue', 'Guideline and issue', 'reply', 'Summarize the relevant issue in your own words without private details.', {
+          when: d => retry(d) && d.reason === 'other'
+        }),
+        select('fix', 'Where did the fix happen?', 'reply', 'If any code in the shipped app changed, select the binary option.', {
+          binary: 'App binary changed', metadata: 'Store metadata only', server: 'Server or reviewer access only', pending: 'Still investigating'
+        }, { when: retry, test: v => v === 'pending' && block('Resolve the issue and reproduce the corrected behavior before resubmitting.') }),
+        question('priorBuild', 'Previously reviewed build number', 'review', 'Look in Apple’s latest review message for the affected build.', {
+          when: retry, test: (v, d) => {
+            if (!d.build || !d.fix || d.fix === 'pending') return verify('Compare the reviewed build to the candidate after identifying the fix.')
+            if (d.fix === 'binary' && v === d.build) return block('The rejected build is still the candidate. Upload, test and select the replacement for your binary change. If the version changed, verify the full version/build pair.')
+            if (d.fix === 'metadata') return ['pass', 'Apple allows the same build for a metadata correction. Save changes and verify the intended build.']
+            if (d.fix === 'server') return ['pass', 'Retest the selected build against the corrected live service. Confirm Apple has the access it needs.']
+          }
+        }),
+        question('change', 'What changed?', 'reply', 'State the change you actually made. Omit private correspondence and login details.', { type: 'textarea', when: retry }),
+        question('retest', 'How can Apple verify the change?', 'review', 'Start at launch, name controls, and give the expected result. Include any evidence Apple requested in App Store Connect.', { type: 'textarea', when: retry }),
+        confirm('resolved', 'Have you verified every reported issue?', 'review', 'Repeat Apple’s steps on the relevant device and build. Check every reported issue and any requested attachments.', retry),
+        question('selectedBuild', 'Build selected for App Review', 'build', 'Check the Build section on the App Store version page. Uploading to TestFlight alone does not select a build.', {
+          test: (v, d) => !d.build ? verify('Enter the candidate build to compare.') : v !== d.build && block('Select the tested candidate on the app version page. Check its version and build before saving.')
+        }),
+        confirm('release', 'Have you checked the release setting?', 'submit', 'Decide whether you want a manual, automatic or scheduled release after approval.'),
+      ]
+    }
+  ]
+
+  const fields = new Map(groups.flatMap(group => group.fields).map(item => [item.id, item]))
+  const sections = (d = {}, all = false) => groups.map(group => ({
+    ...group, fields: group.fields.filter(f => all || !f.when || f.when(d))
+  }))
+
+  // Defense in depth. No pattern can detect every secret. Never request them.
+  const looksPrivate = value =>
+    /(?:password|passcode|token|api[_ -]?key|secret)\s*[:=]\s*\S|-----BEGIN [\w ]*PRIVATE KEY-----|(?:^|\s)Bearer\s+\S+|(?:https?:\/\/)[^/\s]+@|(?:^|\s)sk-[A-Za-z0-9_-]{16,}|eyJ[\w-]{8,}\.[\w-]+\.[\w-]+/i.test(value)
+  const invalidChars = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/
+  function problem(f, v) {
+    if (!f || typeof v !== 'string') return 'Use a flat App Review Kit profile with known fields and string values.'
+    if (v.length > (f.type === 'textarea' ? 1500 : 500)) return 'Shorten the answer for “' + f.label + '”.'
+    if (invalidChars.test(v) || (f.type !== 'textarea' && /[\r\n\t]/.test(v))) return 'Remove control characters or extra lines from “' + f.label + '”.'
+    if (looksPrivate(v)) return 'Remove possible credentials from “' + f.label + '”. Use the dedicated fields in App Store Connect.'
+    if (f.options && v && !f.options.some(([key]) => key === v)) return 'Choose a supported option for “' + f.label + '”.'
+  }
+
+  function parse(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a JSON object.')
+    const data = {}
+    for (const [key, value] of Object.entries(input)) {
+      const issue = problem(fields.get(key), value)
+      if (issue) throw new Error(issue)
+      if (value.trim()) data[key] = value.trim()
+    }
+    return data
+  }
+
+  function audit(raw = {}) {
+    const data = {}
+    const invalid = new Map()
+    for (const [key, f] of fields) {
+      if (!Object.hasOwn(raw, key)) continue
+      const issue = problem(f, raw[key])
+      if (issue) invalid.set(key, issue)
+      else if (raw[key].trim()) data[key] = raw[key].trim()
+    }
+
+    const checks = []
+    for (const group of sections(data)) {
+      for (const f of group.fields) {
+        const value = data[f.id]
+        const [reference, source] = sources[f.ref]
+        let outcome
+        if (invalid.has(f.id)) outcome = block(invalid.get(f.id))
+        else if (!value) outcome = verify(f.help)
+        else outcome = f.test?.(value, data)
+        const [status, detail] = outcome || ['pass', f.test === checkUrl
+          ? 'Address format checked locally. Confirm the page works on a device.'
+          : 'Recorded from your answers.']
+        checks.push({ id: f.id, field: f.id, section: group.id, title: f.label, status, detail, reference, source })
+      }
+    }
+
+    return { checks, ...drafts(data, checks) }
+  }
+
+  function drafts(d, checks) {
+    const id = [d.name || '[App name]', 'version ' + (d.version || '[version]'), 'build ' + (d.build || '[build]')].join(' · ')
+    const notes = [id, d.purpose || '[Describe the audience and purpose.]']
+    const tests = [
+      'Confirm the installed version and build match the intended upload. Use test data and live release services.',
+      'Launch after a fresh install. Check small screens, permission prompts and relaunch. Include the review device if available.'
+    ]
+
+    if (guest(d)) {
+      notes.push('Without signing in\n' + (d.guestPath || '[Describe the guest path.]'))
+      tests.push('Signed out — ' + (d.guestPath || 'Try a useful public action.') + ' Check live content. Cancel a gated action and resume browsing.')
+    } else if (d.access === 'none') {
+      notes.push('No account is required.')
+    } else if (d.access === 'automatic') {
+      notes.push('A guest account is created automatically. No manual sign-in is required.')
+    } else if (d.access === 'gated') {
+      notes.push('[Check the sign-in requirement before submission.]')
+      tests.push('Find which actions really require identity. Recheck the signed-out launch and public data requests after any fix.')
+    } else if (!d.access) {
+      notes.push('[Describe how to start and when sign-in is needed.]')
+    }
+
+    if (hasAccount(d)) {
+      notes.push('Account features\n' + (d.accountReason || '[Explain why an account is needed.]'))
+      if (d.reviewer === 'credentials') notes.push('Use the demo account in App Review Information under Sign-In Information.')
+      else if (d.reviewer === 'demo') notes.push('Demo mode\n' + (d.demoPath || '[Explain how to activate the demo.]'))
+      else notes.push('[Provide reviewer access to all account features.]')
+      tests.push('Try the full reviewer flow from a signed-out device, including any second factor and dependencies. Check that sample data and services are available.')
+    }
+
+    notes.push('Main walkthrough\n' + (d.steps || '[List steps and the expected result.]'))
+    tests.push(d.steps || 'Complete the main task and check the result after relaunch.')
+    if (supportsSignup(d)) {
+      notes.push('Account deletion\n' + (pathInApp(d) && d.deletePath || '[Verify the path to initiate permanent deletion.]'))
+      tests.push('With a disposable account only, initiate permanent deletion. ' +
+        (pathInApp(d) && d.deletePath ? d.deletePath + ' ' : '') +
+        'Check cancellation, confirmation, timing, data handling and loss of access after completion. Preserve the reviewer account.')
+    }
+    tests.push('Open support and privacy pages without a session. Check disclosure accuracy and contact options.')
+
+    let reply = ''
+    if (retry(d)) {
+      const issue = fields.get('reason').options.find(([v]) => v === d.reason)?.[1]
+      const subject = (d.reason === 'other' ? d.otherIssue : issue) || '[Guideline and issue]'
+      const change = d.fix && d.fix !== 'pending' && d.change ? d.change : '[Describe the completed correction.]'
+      const retest = d.retest || '[Add exact steps and expected behavior.]'
+      const response = [subject, change, 'How to verify\n' + retest]
+      notes.splice(1, 0, ...response)
+      reply = ['Hello App Review,', 'Thank you for reviewing ' + id + '.', ...response, 'Thank you.'].join('\n\n')
+      tests.push('Repeat each issue from the review message. ' + retest + ' Prepare redacted evidence if Apple requested it.')
+    }
+    tests.push('Compare the processed build with the selected version and build. Check the release choice. After submission, confirm the new review status in App Store Connect.')
+    function draft(parts) {
+      const text = parts.join('\n\n')
+      const warnings = []
+      if (checks.some(c => c.status !== 'pass')) warnings.push('Open checks remain. Verify all claims before sending.')
+      if (text.length > 3900) warnings.push('Long draft. Shorten it and check the live field limit.')
+      return warnings.length ? '[Draft] ' + warnings.join(' ') + '\n\n' + text : text
+    }
+    return {
+      notes: draft(notes), reply: reply ? draft([reply]) : '',
+      testPlan: [id, ...tests.map((step, i) => (i + 1) + '. ' + step)].join('\n\n')
+    }
+  }
+
+  return { sections, parse, audit }
+})()
+
+if (typeof module !== 'undefined' && module.exports) module.exports = ReviewKit
+
+;
+ReviewKit.example = {"name":"Fieldnote","stage":"retry","version":"1.2.0","build":"12","purpose":"Birdwatchers can browse a field guide and keep a personal journal of sightings.","access":"mixed","guestPath":"Tap Browse as guest, open Field Guide and search for Robin. Tap the bird to see its habitat and calls.","accountReason":"Only a signed-in observer can save private sightings and sync them across devices.","reviewer":"credentials","signup":"yes","deletion":"app","deletePath":"Open Profile → Account → Delete account and confirm the permanent deletion.","privacyUrl":"https://example.org/privacy","policyVisible":"yes","disclosures":"yes","permissions":"yes","supportUrl":"https://example.org/support","keywords":"birding,birds,field guide,nature","description":"yes","screenshots":"yes","ageRating":"yes","contact":"yes","testedBuild":"12","smoke":"yes","guestTest":"yes","demoTest":"yes","deleteTest":"yes","steps":"Sign in and open Field Guide. Choose Robin, tap Log sighting and save. The sighting appears in Journal.","reason":"access","fix":"binary","priorBuild":"11","change":"The field guide now opens without registration. Sign-in is prompted when saving a private sighting.","retest":"From a signed-out launch, tap Browse as guest. Open Robin, tap Log sighting, then Not now. The bird details remain available.","resolved":"yes","selectedBuild":"11"};
+;
+;(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const ui = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  };
+  const icon = id => {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#' + id);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.append(use);
+    return svg;
+  };
+  const statusNames = { block: 'Blockers', verify: 'To verify', pass: 'Passed' };
+  const fileNames = { notes: 'reviewer-notes', testPlan: 'test-plan', reply: 'review-reply' };
+  const replyOption = $('draft-kind').querySelector('[value="reply"]');
+  const limit = 128 * 1024;
+  let data = {};
+  let sections, report;
+  let step = 0;
+  let filter, expanded = false, dirty = false, noticeTimer;
+
+  function notify(message) {
+    clearTimeout(noticeTimer);
+    $('notice').textContent = message;
+    noticeTimer = setTimeout(() => { $('notice').textContent = ''; }, 4500);
+  }
+
+  function focusAt(element, container = element) {
+    element.focus({ preventScroll: true });
+    container.scrollIntoView({ block: 'start' });
+  }
+
+  function goTo(index, fieldId) {
+    step = index;
+    drawProgress();
+    drawForm();
+    const field = fieldId && $('answer-' + fieldId);
+    if (field) focusAt(field, field.parentElement);
+    else focusAt($('form-title'), document.querySelector('.questions'));
+  }
+
+  function drawProgress() {
+    const all = sections.flatMap(section => section.fields);
+    const answered = field => Boolean(data[field.id]?.trim());
+    const count = all.filter(answered).length;
+    const label = count + ' / ' + all.length;
+    if ($('fraction').textContent !== label) $('fraction').textContent = label;
+    $('progress').max = Math.max(1, all.length);
+    $('progress').value = count;
+    $('step-list').replaceChildren();
+    $('jump').replaceChildren();
+    sections.forEach((section, index) => {
+      const number = index + 1;
+      const button = ui('button');
+      button.type = 'button';
+      const marker = ui('span', '', 'step-index');
+      const group = report.checks.filter(check => check.section === section.id);
+      if (group.some(check => check.status === 'block')) {
+        marker.dataset.status = 'block';
+        marker.append('!', ui('span', 'Contains blockers', 'sr'));
+      } else if (group.length && group.every(check => check.status === 'pass')) {
+        marker.append(icon('check'), ui('span', 'Passed', 'sr'));
+      } else marker.textContent = number;
+      button.append(marker, section.title);
+      if (step === index) button.setAttribute('aria-current', 'step');
+      button.addEventListener('click', () => goTo(index));
+      $('step-list').append(button);
+      $('jump').add(new Option(number + '. ' + section.title, index, false, index === step));
+    });
+  }
+
+  function makeField(field) {
+    const item = ui('div', '', 'field');
+    if (['version', 'build'].includes(field.id)) item.classList.add('half');
+    const label = ui('label', field.label);
+    const control = ui(field.type === 'text' ? 'input' : field.type);
+    control.id = label.htmlFor = 'answer-' + field.id;
+    control.name = field.id;
+    control.autocomplete = 'off';
+    if (field.type === 'select') {
+      control.add(new Option('Choose an answer', ''));
+      field.options.forEach(([value, title]) => control.add(new Option(title, value)));
+    } else {
+      control.maxLength = field.type === 'textarea' ? 1500 : 500;
+      control.placeholder = field.placeholder || '';
+    }
+    control.value = data[field.id] || '';
+    item.append(label, control);
+    if (field.help) {
+      const hint = ui('p', field.help);
+      hint.id = 'help-' + field.id;
+      item.append(hint);
+    }
+    const problem = ui('p', '', 'problem');
+    problem.id = 'problem-' + field.id;
+    problem.hidden = true;
+    item.append(problem);
+    control.setAttribute('aria-describedby', [field.help && 'help-' + field.id, problem.id].filter(Boolean).join(' '));
+    control.addEventListener(field.type === 'select' ? 'change' : 'input', () => {
+      dirty = true;
+      if (control.value) data[field.id] = control.value;
+      else delete data[field.id];
+      // Conditional questions may change. Keep the active input and caret
+      // untouched for ordinary keystrokes.
+      const oldFields = sections[step].fields.map(f => f.id).join(',');
+      refresh();
+      if (oldFields !== sections[step].fields.map(f => f.id).join(',')) {
+        drawForm();
+        ($(control.id) || $('form-title')).focus({ preventScroll: true });
+      }
+    });
+    return item;
+  }
+
+  // Keep problems visible beside the answer, including on small screens
+  // where the live checks are below the form.
+  function drawProblems() {
+    for (const check of report.checks) {
+      const control = $('answer-' + check.field);
+      if (!control) continue;
+      const problem = $('problem-' + check.field);
+      const hint = $('help-' + check.field);
+      const blocked = check.status === 'block';
+      control.setAttribute('aria-invalid', String(blocked));
+      if (hint) hint.hidden = blocked && hint.textContent === check.detail;
+      problem.hidden = !blocked;
+      problem.textContent = blocked ? check.detail : '';
+    }
+  }
+
+  function drawForm() {
+    const section = sections[step];
+    $('step-number').textContent = 'Step ' + (step + 1) + ' of ' + sections.length;
+    $('form-title').textContent = section.title;
+    $('description').textContent = section.description;
+    $('fields').replaceChildren(...section.fields.map(makeField));
+    drawProblems();
+    $('prev').hidden = step === 0;
+    $('next-step').querySelector('span').textContent = step === sections.length - 1 ? 'View drafts' : 'Continue';
+  }
+
+  function finding(check, open) {
+    const item = ui('details');
+    item.open = open;
+    item.dataset.status = check.status;
+    const heading = ui('summary', check.title);
+    heading.append(icon('down'));
+    const actions = ui('div', '', 'finding-actions');
+    const target = sections.findIndex(s => s.id === check.section);
+    if (target !== -1) {
+      const edit = ui('button', 'Go to question');
+      edit.type = 'button';
+      edit.append(icon('next'));
+      edit.addEventListener('click', () => goTo(target, check.field));
+      actions.append(edit);
+    }
+    if (check.source?.startsWith('https://developer.apple.com/')) {
+      const reference = ui('a', check.reference || 'Apple guidance');
+      reference.href = check.source;
+      reference.target = '_blank';
+      reference.rel = 'noopener noreferrer';
+      reference.append(icon('arrow'));
+      actions.append(reference);
+    }
+    item.append(heading, ui('p', check.detail), actions);
+    return item;
+  }
+
+  function drawChecks() {
+    const counts = { block: 0, verify: 0, pass: 0 };
+    for (const check of report.checks) counts[check.status]++;
+    const statuses = Object.keys(counts);
+    const selected = counts[filter] ? filter : statuses.find(key => counts[key]);
+    const summary = statuses.map(key => statusNames[key] + ' ' + counts[key]).join(', ');
+    if ($('summary').textContent !== summary) $('summary').textContent = summary;
+    $('counts').replaceChildren(...statuses.map(key => {
+      const button = ui('button');
+      button.dataset.status = key;
+      button.type = 'button';
+      button.disabled = counts[key] === 0;
+      button.setAttribute('aria-pressed', String(key === selected));
+      button.append(ui('strong', String(counts[key])), statusNames[key]);
+      button.addEventListener('click', () => {
+        filter = key;
+        expanded = false;
+        drawChecks();
+        $('counts').querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+      });
+      return button;
+    }));
+    const matching = report.checks.filter(check => check.status === selected);
+    const visible = expanded ? matching : matching.slice(0, 4);
+    $('findings').replaceChildren(...visible.map((check, i) => finding(check, i === 0)));
+    $('expand').hidden = matching.length <= 4;
+    $('expand').textContent = expanded ? 'Show fewer' : 'Show all ' + matching.length;
+  }
+
+  function showView(drafts, move = false) {
+    $('drafts').hidden = !drafts;
+    $('checks').hidden = drafts;
+    $('checks-button').setAttribute('aria-pressed', String(!drafts));
+    $('drafts-button').setAttribute('aria-pressed', String(drafts));
+    if (move) focusAt($(drafts ? 'drafts-button' : 'checks-button'), $('results'));
+  }
+
+  function drawDocument() {
+    if (report.reply) {
+      if (!replyOption.isConnected) $('draft-kind').add(replyOption);
+    } else {
+      if ($('draft-kind').value === 'reply') $('draft-kind').value = 'notes';
+      replyOption.remove();
+    }
+    const text = report[$('draft-kind').value];
+    $('document').textContent = text || 'Answer the questions to start a draft.';
+    $('copy-draft').disabled = $('save-draft').disabled = !text;
+  }
+
+  function refresh() {
+    sections = ReviewKit.sections(data);
+    report = ReviewKit.audit(data);
+    drawProgress();
+    drawProblems();
+    drawChecks();
+    drawDocument();
+  }
+
+  // No persistence. Replacement requires consent after any unsaved edit.
+  function replace(dataToLoad, example = false) {
+    const dialog = document.querySelector('dialog');
+    const apply = () => {
+      data = { ...dataToLoad };
+      dirty = expanded = false;
+      filter = undefined;
+      step = 0;
+      $('sample-badge').hidden = !example;
+      $('example').querySelector('span').textContent = example ? 'Reset example' : 'Try an example';
+      $('draft-kind').value = 'notes';
+      refresh();
+      drawForm();
+      showView(false);
+      focusAt($('form-title'), document.querySelector('main'));
+      notify(example ? 'Example loaded. Choose New for a blank review.' : Object.keys(data).length ? 'Answers imported.' : 'New review started.');
+    };
+    if (!dirty) return apply();
+    dialog.returnValue = '';
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue === 'replace') apply();
+    }, { once: true });
+    dialog.showModal();
+  }
+
+  function download(text, filename, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const link = ui('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  $('new').addEventListener('click', () => replace({}));
+  $('example').addEventListener('click', () => replace(ReviewKit.example, true));
+  $('import').addEventListener('click', () => $('picker').click());
+  $('picker').addEventListener('change', async () => {
+    const [file] = $('picker').files;
+    $('picker').value = '';
+    if (!file) return;
+    if (file.size > limit) return notify('Choose a JSON file no larger than 128 KiB.');
+    let parsed;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {
+      return notify('Could not read the JSON file. Your answers are unchanged.');
+    }
+    try {
+      replace(ReviewKit.parse(parsed));
+    } catch (error) {
+      notify(error.message);
+    }
+  });
+  $('export').addEventListener('click', () => {
+    try {
+      const visible = sections.flatMap(section => section.fields.map(f => f.id));
+      const answers = Object.fromEntries(visible.filter(id => data[id]).map(id => [id, data[id]]));
+      const text = JSON.stringify(ReviewKit.parse(answers), null, 2) + '\n';
+      download(text, 'review-answers.json', 'application/json');
+      dirty = false;
+      notify('Save the JSON file to resume later. It includes the applicable questions only.');
+    } catch (error) {
+      notify(error.message);
+    }
+  });
+  $('fields').addEventListener('submit', event => event.preventDefault());
+  $('jump').addEventListener('change', event => goTo(Number(event.target.value)));
+  $('prev').addEventListener('click', () => goTo(step - 1));
+  $('next-step').addEventListener('click', () => {
+    if (step < sections.length - 1) goTo(step + 1);
+    else showView(true, true);
+  });
+  $('jump-results').addEventListener('click', () => showView(false, true));
+  $('back-to-form').addEventListener('click', () => goTo(step));
+  $('expand').addEventListener('click', () => {
+    expanded = !expanded;
+    drawChecks();
+    if (!expanded) showView(false, true);
+  });
+  $('checks-button').addEventListener('click', () => showView(false));
+  $('drafts-button').addEventListener('click', () => showView(true));
+  $('draft-kind').addEventListener('change', () => {
+    drawDocument();
+    $('document').scrollTop = 0;
+  });
+  $('save-draft').addEventListener('click', () => {
+    const key = $('draft-kind').value;
+    download(report[key], fileNames[key] + '.txt', 'text/plain;charset=utf-8');
+  });
+  $('copy-draft').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('document').textContent);
+      notify('Draft copied.');
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren($('document'));
+      notify('Draft selected. Use Copy on your device.');
+    }
+  });
+
+  refresh();
+  drawForm();
+})();
+</script>
+</body>
+</html>

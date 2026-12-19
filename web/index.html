@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>App Review Kit · App Store preflight</title>
+  <!-- STYLES -->
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14v3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="m2 6 2 2 4-4m-6 9 2 2 4-4m-6 9 2 2 4-4M12 6h10m-10 7h10m-10 7h10"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4Zm8-2v6h6M9 12h6m-6 4h5"/></symbol>
+    <symbol id="sample" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm-2 6h18M9 9v12"/></symbol>
+  </svg>
+
+  <a class="skip" href="#form-title">Skip to questions</a>
+  <header>
+    <div class="shell bar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3 36 12 20 21 4 12Z" fill="currentColor"/>
+          <path d="m4 19.5 16 9 16-9M4 27l16 9 16-9" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="m14.5 12 4 3.2 7-6.5" stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+        App Review Kit
+      </div>
+      <div class="files">
+        <button type="button" id="new" class="quiet"><svg aria-hidden="true"><use href="#plus"/></svg>New</button>
+        <button type="button" id="import" class="quiet"><svg aria-hidden="true"><use href="#upload"/></svg>Import<span class="sr"> JSON</span></button>
+        <input type="file" id="picker" accept=".json,application/json" hidden aria-label="Import answers from JSON">
+        <button type="button" id="export" class="outlined"><svg aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <noscript>Open the standalone HTML file in a browser with JavaScript enabled to run checks locally.</noscript>
+    <div class="intro">
+      <div>
+        <h1>App Store preflight</h1>
+        <p>Find gaps in your iOS submission and prepare notes for Apple.</p>
+      </div>
+      <button id="example" class="sample-btn outlined" type="button"><svg aria-hidden="true"><use href="#sample"/></svg><span>Try an example</span></button>
+    </div>
+
+    <div class="workspace">
+      <nav class="steps" aria-label="Submission sections">
+        <div class="progress-copy">
+          <span class="eyebrow">Answered</span>
+          <span id="fraction" aria-live="polite"></span>
+        </div>
+        <progress id="progress" aria-label="Questions answered" value="0" max="1"></progress>
+        <div id="step-list"></div>
+        <div class="compact">
+          <select id="jump" aria-label="Jump to section"></select>
+          <button id="jump-results" class="outlined" type="button">Checks<svg aria-hidden="true"><use href="#down"/></svg></button>
+        </div>
+        <p class="private"><svg aria-hidden="true"><use href="#lock"/></svg><span><strong>Only in this tab</strong>Export to keep your answers before closing or refreshing.</span></p>
+      </nav>
+
+      <section class="panel questions" aria-labelledby="form-title">
+        <div class="step-heading">
+          <span class="eyebrow" id="step-number"></span>
+          <span id="sample-badge" hidden>Example data</span>
+        </div>
+        <h2 id="form-title" tabindex="-1"></h2>
+        <p id="description"></p>
+        <p class="caution">Leave out credentials and personal details.</p>
+        <form id="fields" autocomplete="off" novalidate></form>
+        <div class="actions">
+          <button id="prev" type="button" class="quiet"><svg aria-hidden="true" class="back"><use href="#next"/></svg>Back</button>
+          <button id="next-step" type="button" class="primary"><span>Continue</span><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </section>
+
+      <aside id="results" class="panel results" aria-label="Review checks and drafts">
+        <div class="views">
+          <button id="checks-button" type="button" aria-controls="checks" aria-pressed="true"><svg aria-hidden="true"><use href="#list"/></svg>Checks</button>
+          <button id="drafts-button" type="button" aria-controls="drafts" aria-pressed="false"><svg aria-hidden="true"><use href="#file"/></svg>Drafts</button>
+        </div>
+        <section id="checks" aria-label="Checks by status">
+          <div id="counts" role="group" aria-label="Filter by status"></div>
+          <p id="summary" class="sr" aria-live="polite"></p>
+          <div id="findings"></div>
+          <button class="quiet" type="button" id="expand" hidden></button>
+          <p class="footnote">These checks use your answers. Only Apple can approve your submission.</p>
+        </section>
+        <section id="drafts" aria-label="Review drafts" hidden>
+          <label for="draft-kind" class="eyebrow">Document</label>
+          <select id="draft-kind">
+            <option value="notes">Reviewer notes</option>
+            <option value="testPlan">Test plan</option>
+            <option value="reply">Reply to App Review</option>
+          </select>
+          <p class="draft-help">Verify the details and replace any placeholders before sharing.</p>
+          <pre tabindex="0" id="document" dir="auto"></pre>
+          <div class="draft-actions">
+            <button type="button" id="copy-draft" class="primary"><svg aria-hidden="true"><use href="#copy"/></svg>Copy</button>
+            <button type="button" id="save-draft" class="outlined"><svg aria-hidden="true"><use href="#download"/></svg>Download</button>
+          </div>
+        </section>
+        <button id="back-to-form" class="quiet" type="button">Back to questions<svg class="back" aria-hidden="true"><use href="#down"/></svg></button>
+      </aside>
+    </div>
+  </main>
+  <footer class="shell">Independent open-source tool. Unaffiliated with Apple.</footer>
+  <dialog aria-labelledby="replace-title" aria-describedby="replace-help">
+    <h2 id="replace-title">Replace your answers?</h2>
+    <p id="replace-help">Your changes will be lost. Cancel and export a JSON file first if you want to keep them.</p>
+    <form method="dialog" class="actions">
+      <button class="quiet" value="cancel" autofocus>Cancel</button>
+      <button class="primary" value="replace">Replace answers</button>
+    </form>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <!-- SCRIPTS -->
+</body>
+</html>

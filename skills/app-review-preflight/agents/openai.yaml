@@ -1,0 +1,4 @@
+interface:
+  display_name: "App Review Preflight"
+  short_description: "Prepare iOS submissions and diagnose App Review feedback"
+  default_prompt: "Use $app-review-preflight to inspect this iOS project, identify gaps, and draft review notes."
